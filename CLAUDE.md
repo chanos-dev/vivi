@@ -48,12 +48,23 @@ tests/Vivi.Core.Tests/  Vivi.Core 단위 테스트 (xUnit)
 - **음 표기:** `Pitch`는 표기된 음(글자 + 임시표 + 옥타브)이다. C4 = MIDI 60, A4 = 69. C♯4와 D♭4는 다른 값이고 `IsEnharmonicWith`로 같은 소리인지 비교한다. 화면에는 C D E와 ♯/♭로 표기한다.
 - **주파수:** 평균율이고 기준음은 `ConcertPitch`(A4, 기본 440 Hz, 사용자 설정)에서 온다. 음정 판정은 Hz가 아니라 센트(`CentsFrom`)로 한다.
 - **현:** `EViolinString` G3, D4, A4, E5. 화면 문구(“A현”, “3포지션”, “D현 · 3포지션 · 4번”)는 `Vivi.Display.MusicText`에서 만든다.
-- **포지션:** `Position` 1~10. 반 포지션은 다루지 않는다(1포지션의 낮게 짚는 자리로 표현된다).
+- **포지션:** `Position` 1~7(`Position.MaxNumber`). 8포지션 이상은 포지션 번호로 운지를 외우지 않는 고급 영역이라 다루지 않는다. 반 포지션은 다루지 않는다(1포지션의 낮게 짚는 자리로 표현된다).
 - **운지 규칙(`Fingerboard`):**
   - 1포지션 이상에서 p포지션 f번 손가락은 개방현에서 (p−1)+f 글자 위의 음을 짚는다. ♯·♭은 같은 손가락을 높게·낮게 짚는 것으로 본다.
   - 개방현 글자에 ♯이 붙은 음(A현의 A♯)은 예외로 1포지션 낮은 1번이다.
   - 개방현은 `Finger` 0, `Position` null이다.
   - 운지 퀴즈는 `GetFingerings`가 돌려주는 어느 운지든 정답이다.
+- **오선보(`Vivi.Core/Notation/TrebleStaff`):** 자리(step)는 맨 아래 줄 E4 = 0부터 줄·칸마다 1씩. 짝수는 줄, 홀수는 칸, 덧줄은 `LedgerLineSteps`.
+  화면은 `<Staff />` 컴포넌트가 그리고, 기호는 `Display/StaffGlyphs`(Bravura, OFL)의 SVG 패스를 쓴다. 새 기호도 Bravura에서 가져오고 출처 고지를 유지한다.
+
+## 퀴즈 (`Vivi.Core/Quiz`)
+
+- `QuizRange`: 현 + 포지션 범위 + 임시표 포함. `BuildPool()`이 출제할 음을 만든다(1포지션을 포함하면 개방현 포함, 범위 안 운지가 없는 표기는 제외).
+  설정(`AppSettings.NoteReadingRange`, `FingeringRange`)에 저장되므로 쓰기 전에 `Normalize()`.
+- `QuizRound`: 한 판 10문제. 섞어서 한 바퀴씩 뽑고 같은 음이 연달아 나오지 않는다. 정답 수, 연속 정답, 별(90/70/50%)을 센다.
+- `QuizJudge`: 음 읽기는 글자 + 임시표가 표기와 같아야 정답(옥타브 무시). 운지는 `Fingerboard.CanPlay`.
+- 화면 공용 부품: `QuizRangeEditor`, `QuizProgress`, `QuizResult`, `FeedbackIcon`, `StarIcon`. 공용 스타일은 `app.css`의 `.quiz-*`.
+- 답 상태는 `EAnswerState`(Unanswered/Correct/Wrong). 정답·오답은 색과 함께 아이콘과 문구로도 알린다.
 
 ## 디자인 / 스타일 컨벤션
 
@@ -101,6 +112,7 @@ tests/Vivi.Core.Tests/  Vivi.Core 단위 테스트 (xUnit)
   - 테두리는 2px(`--border-width`).
   - 주요 버튼은 아래쪽 그림자가 있고, 누르면 그만큼 내려간다.
   - 그라데이션과 이모지는 쓰지 않는다. 별·체크 같은 아이콘은 인라인 SVG(선 굵기 2.4, 둥근 끝)로 그린다.
+  - 아이콘만 있는 버튼(스테퍼 −/+ 등)은 글자 대신 SVG(`<StepIcon />` 등)를 넣고 `.btn-icon`으로 가운데 정렬한다. 글꼴 글리프는 버튼 가운데에 맞지 않는다.
 - **게임 요소:** 레벨, 별, 연속 연습일 같은 성취 표현을 적극적으로 쓴다. 다만 숫자는 과장 없이 실제 기록만 보여준다.
 - **테마:** Cream 라이트 단일 테마다. 기기가 다크 모드여도 따라가지 않는다(`color-scheme: light`). `prefers-color-scheme: dark` 스타일을 추가하지 않는다.
 - **사용성:**

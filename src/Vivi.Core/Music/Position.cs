@@ -6,7 +6,7 @@ namespace Vivi.Core.Music;
 public readonly record struct Position : IComparable<Position>
 {
     public const int MinNumber = 1;
-    public const int MaxNumber = 10;
+    public const int MaxNumber = 7;
 
     public Position(int number)
     {

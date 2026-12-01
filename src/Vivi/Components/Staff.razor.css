@@ -1,0 +1,32 @@
+.staff {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.staff-line,
+.ledger-line {
+    stroke: var(--color-text);
+}
+
+.staff-line {
+    stroke-width: 13;
+}
+
+.ledger-line {
+    stroke-width: 16;
+}
+
+.glyph {
+    fill: var(--color-text);
+}
+
+.note .glyph,
+.note .ledger-line {
+    transition: fill 0.15s ease, stroke 0.15s ease;
+}
+
+.correct .note .glyph { fill: var(--color-success); }
+.correct .note .ledger-line { stroke: var(--color-success); }
+.wrong .note .glyph { fill: var(--color-danger); }
+.wrong .note .ledger-line { stroke: var(--color-danger); }

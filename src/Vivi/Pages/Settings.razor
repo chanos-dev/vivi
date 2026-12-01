@@ -12,11 +12,11 @@
     </div>
 
     <div class="stepper">
-        <button type="button" class="btn" aria-label="1 Hz 낮추기"
-                disabled="@(a4Hz <= ConcertPitch.MinHz)" @onclick="() => SetA4Async(a4Hz - 1)">−</button>
+        <button type="button" class="btn btn-icon" aria-label="1 Hz 낮추기"
+                disabled="@(a4Hz <= ConcertPitch.MinHz)" @onclick="() => SetA4Async(a4Hz - 1)"><StepIcon /></button>
         <output class="value num" aria-live="polite">@a4Hz.ToString("0.#") <small>Hz</small></output>
-        <button type="button" class="btn" aria-label="1 Hz 높이기"
-                disabled="@(a4Hz >= ConcertPitch.MaxHz)" @onclick="() => SetA4Async(a4Hz + 1)">+</button>
+        <button type="button" class="btn btn-icon" aria-label="1 Hz 높이기"
+                disabled="@(a4Hz >= ConcertPitch.MaxHz)" @onclick="() => SetA4Async(a4Hz + 1)"><StepIcon Increase="true" /></button>
     </div>
 
     <div class="presets">

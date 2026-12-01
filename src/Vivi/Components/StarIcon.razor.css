@@ -1,0 +1,15 @@
+.star {
+    display: block;
+    width: 24px;
+    height: 24px;
+    fill: none;
+    stroke: var(--color-border);
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.star.filled {
+    fill: var(--color-star);
+    stroke: var(--color-text);
+}

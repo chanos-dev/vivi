@@ -1,7 +1,187 @@
 @page "/quiz/note-reading"
+@implements IDisposable
+@inject SettingsService SettingsService
 
 <PageTitle>음 읽기 퀴즈 · Vivi</PageTitle>
 
 <PageHeader Title="음 읽기 퀴즈" Subtitle="오선보의 음 이름 맞히기" />
 
-<ComingSoon Phase="2" Description="오선보에 표시된 음을 보고 음 이름을 맞힙니다." />
+@if (round is null)
+{
+    <QuizRangeEditor Value="range" ValueChanged="OnRangeChangedAsync" />
+    <button type="button" class="btn btn-primary quiz-start" disabled="@(pool.Count == 0)" @onclick="Start">
+        @(QuizRound.DefaultLength)문제 시작
+    </button>
+}
+else if (round.IsFinished)
+{
+    <QuizResult Round="round" OnRetry="Start" OnChangeRange="BackToSetup" />
+}
+else
+{
+    var target = round.Current;
+
+    <QuizProgress Index="round.Index" Total="round.Questions.Count" Streak="round.Streak" />
+
+    <div class="quiz-staff">
+        <Staff Pitch="target" MinStep="minStep" MaxStep="maxStep" State="state"
+               Label="@(state == EAnswerState.Unanswered ? "문제 음표" : $"오선보 음표: {target}")" />
+    </div>
+
+    <p class="quiz-feedback @state.CssClass()" aria-live="polite">
+        @if (state == EAnswerState.Correct)
+        {
+            <FeedbackIcon State="state" /><span>정답! <PitchLabel Pitch="target" /></span>
+        }
+        else if (state == EAnswerState.Wrong)
+        {
+            <FeedbackIcon State="state" /><span>정답은 <PitchLabel Pitch="target" /></span>
+        }
+        else
+        {
+            <span>이 음의 이름은?</span>
+        }
+    </p>
+
+    @if (range.IncludeAccidentals)
+    {
+        <div class="accidentals" role="radiogroup" aria-label="임시표">
+            @foreach (var accidental in AccidentalChoices)
+            {
+                var a = accidental;
+                <button type="button" role="radio" aria-checked="@(a == accidentalChoice ? "true" : "false")"
+                        class="chip accidental @(a == accidentalChoice ? "selected" : null)"
+                        disabled="@(state != EAnswerState.Unanswered)" @onclick="() => accidentalChoice = a">
+                    <EngravedAccidental Accidental="a" />
+                </button>
+            }
+        </div>
+    }
+
+    <div class="letters" role="group" aria-label="음 이름">
+        @foreach (var letter in Enum.GetValues<ENoteLetter>())
+        {
+            var l = letter;
+            <button type="button" class="letter num @LetterClass(l, target)"
+                    disabled="@(state != EAnswerState.Unanswered)" @onclick="() => AnswerAsync(l)">
+                @l
+            </button>
+        }
+    </div>
+
+    <div class="quiz-footer">
+        @if (state == EAnswerState.Wrong)
+        {
+            <button type="button" class="btn btn-primary" @onclick="Next">다음</button>
+        }
+        <button type="button" class="btn quiz-quit" @onclick="BackToSetup">그만하기</button>
+    </div>
+}
+
+@code {
+    private static readonly EAccidental[] AccidentalChoices = [EAccidental.Flat, EAccidental.Natural, EAccidental.Sharp];
+    private static readonly TimeSpan CorrectDelay = TimeSpan.FromMilliseconds(700);
+
+    private QuizRange range = QuizRange.Default;
+    private IReadOnlyList<Pitch> pool = [];
+    private int minStep;
+    private int maxStep;
+    private QuizRound? round;
+    private EAnswerState state;
+    private EAccidental accidentalChoice = EAccidental.Natural;
+    private ENoteLetter? chosenLetter;
+    private CancellationTokenSource? advance;
+
+    protected override void OnInitialized() => ApplyRange(SettingsService.Current.NoteReadingRange.Normalize());
+
+    private async Task OnRangeChangedAsync(QuizRange value)
+    {
+        ApplyRange(value);
+        await SettingsService.UpdateAsync(s => s with { NoteReadingRange = value });
+    }
+
+    private void ApplyRange(QuizRange value)
+    {
+        range = value;
+        pool = value.BuildPool();
+        minStep = pool.Count > 0 ? pool.Min(TrebleStaff.StepOf) : TrebleStaff.BottomLineStep;
+        maxStep = pool.Count > 0 ? pool.Max(TrebleStaff.StepOf) : TrebleStaff.TopLineStep;
+    }
+
+    private void Start()
+    {
+        round = new QuizRound(pool);
+        ResetQuestion();
+    }
+
+    private void BackToSetup()
+    {
+        CancelAdvance();
+        round = null;
+    }
+
+    private async Task AnswerAsync(ENoteLetter letter)
+    {
+        if (round is null || state != EAnswerState.Unanswered)
+        {
+            return;
+        }
+
+        chosenLetter = letter;
+        var correct = QuizJudge.IsCorrectNoteName(round.Current, letter, accidentalChoice);
+        state = correct ? EAnswerState.Correct : EAnswerState.Wrong;
+
+        if (!correct)
+        {
+            return;
+        }
+
+        // 맞히면 잠깐 보여 주고 다음 문제로 넘어간다.
+        CancelAdvance();
+        advance = new CancellationTokenSource();
+        try
+        {
+            await Task.Delay(CorrectDelay, advance.Token);
+            Next();
+        }
+        catch (TaskCanceledException)
+        {
+        }
+    }
+
+    private void Next()
+    {
+        if (round is null || round.IsFinished || state == EAnswerState.Unanswered)
+        {
+            return;
+        }
+
+        CancelAdvance();
+        round.Record(state == EAnswerState.Correct);
+        ResetQuestion();
+    }
+
+    private void ResetQuestion()
+    {
+        state = EAnswerState.Unanswered;
+        accidentalChoice = EAccidental.Natural;
+        chosenLetter = null;
+    }
+
+    private string? LetterClass(ENoteLetter letter, Pitch target) => state switch
+    {
+        EAnswerState.Unanswered => null,
+        _ when letter == target.Letter => "answer",
+        EAnswerState.Wrong when letter == chosenLetter => "chosen-wrong",
+        _ => null,
+    };
+
+    private void CancelAdvance()
+    {
+        advance?.Cancel();
+        advance?.Dispose();
+        advance = null;
+    }
+
+    public void Dispose() => CancelAdvance();
+}

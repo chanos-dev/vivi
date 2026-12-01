@@ -1,0 +1,77 @@
+@* 높은음자리표 오선보에 온음표 하나를 그린다. 기호는 StaffGlyphs(Bravura) 패스를 쓴다. *@
+@{
+    var noteStep = Pitch is { } p ? TrebleStaff.StepOf(p) : (int?)null;
+    var top = Math.Max(Math.Max(MaxStep, ClefTopStep), noteStep ?? int.MinValue) + Padding;
+    var bottom = Math.Min(Math.Min(MinStep, ClefBottomStep), noteStep ?? int.MaxValue) - Padding;
+    var height = (top - bottom) * StepUnits;
+    double Y(int step) => (top - step) * StepUnits;
+}
+<svg class="staff @State.CssClass()" viewBox="0 0 @Width @height" role="img" aria-label="@Label">
+    @foreach (var line in TrebleStaff.LineSteps)
+    {
+        <line class="staff-line" x1="@Margin" x2="@(Width - Margin)" y1="@Y(line)" y2="@Y(line)" />
+    }
+
+    <path class="glyph" transform="translate(@ClefX @Y(TrebleStaff.ClefLineStep))" d="@StaffGlyphs.GClef" />
+
+    @if (Pitch is { } pitch && noteStep is { } step)
+    {
+        <g class="note">
+            @foreach (var ledger in TrebleStaff.LedgerLineSteps(step))
+            {
+                <line class="ledger-line" x1="@(NoteX - LedgerExtension)" x2="@(NoteX + StaffGlyphs.WholeNoteWidth + LedgerExtension)"
+                      y1="@Y(ledger)" y2="@Y(ledger)" />
+            }
+
+            @if (AccidentalGlyph(pitch.Accidental) is var (path, width) && path is not null)
+            {
+                <path class="glyph" transform="translate(@(NoteX - AccidentalGap - width) @Y(step))" d="@path" />
+            }
+
+            <path class="glyph" transform="translate(@NoteX @Y(step))" d="@StaffGlyphs.WholeNote" />
+        </g>
+    }
+</svg>
+
+@code {
+    // 단위: 오선 한 칸 = 100, 자리(줄 또는 칸) 하나 = 50.
+    private const int StepUnits = 50;
+    private const int Width = 1500;
+    private const int Margin = 40;
+    private const int ClefX = 110;
+    private const double NoteX = 900;
+    private const double LedgerExtension = 40;
+    private const double AccidentalGap = 32;
+
+    // 높은음자리표가 차지하는 위아래 끝(자리). 위로 G4 줄에서 4.4칸, 아래로 2.6칸.
+    private const int ClefTopStep = 11;
+    private const int ClefBottomStep = -4;
+    private const int Padding = 1;
+
+    /// <summary>그릴 음. null이면 빈 오선보.</summary>
+    [Parameter]
+    public Pitch? Pitch { get; set; }
+
+    /// <summary>
+    /// 세로로 확보할 가장 낮은·높은 자리. 퀴즈처럼 음이 바뀌어도 크기를 고정하려면 범위 전체를 넘긴다.
+    /// </summary>
+    [Parameter]
+    public int MinStep { get; set; } = TrebleStaff.BottomLineStep;
+
+    [Parameter]
+    public int MaxStep { get; set; } = TrebleStaff.TopLineStep;
+
+    /// <summary>답한 뒤 음표 색(정답 초록·오답 빨강).</summary>
+    [Parameter]
+    public EAnswerState State { get; set; }
+
+    [Parameter]
+    public string Label { get; set; } = "오선보";
+
+    private static (string? Path, double Width) AccidentalGlyph(EAccidental accidental) => accidental switch
+    {
+        EAccidental.Sharp => (StaffGlyphs.Sharp, StaffGlyphs.SharpWidth),
+        EAccidental.Flat => (StaffGlyphs.Flat, StaffGlyphs.FlatWidth),
+        _ => (null, 0),
+    };
+}

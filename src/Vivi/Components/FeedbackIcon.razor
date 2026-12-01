@@ -1,0 +1,12 @@
+@* 정답(체크) · 오답(엑스) 아이콘. 색만으로 구분하지 않도록 문구와 함께 쓴다. *@
+@if (State != EAnswerState.Unanswered)
+{
+    <svg class="feedback-icon" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="@(State == EAnswerState.Correct ? "M5 12.5l4.5 4.5L19 7.5" : "M6.5 6.5l11 11M17.5 6.5l-11 11")" />
+    </svg>
+}
+
+@code {
+    [Parameter, EditorRequired]
+    public EAnswerState State { get; set; }
+}

@@ -14,3 +14,7 @@ dotnet watch --project src/Vivi
 저장소 Settings → Pages → Source를 **GitHub Actions**로 설정해야 합니다.
 
 모바일 브라우저로 접속한 뒤 **홈 화면에 추가**(또는 **앱 설치**)로 설치합니다.
+
+## 라이선스 고지
+
+오선보 기호(높은음자리표, 음표, 임시표)는 [Bravura](https://github.com/steinbergmedia/bravura) 폰트(© Steinberg Media Technologies GmbH, SIL Open Font License 1.1)의 글리프 윤곽을 SVG 패스로 옮겨 씁니다. 라이선스 전문: [`docs/licenses/Bravura-OFL.txt`](docs/licenses/Bravura-OFL.txt)

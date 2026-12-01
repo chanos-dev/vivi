@@ -1,0 +1,117 @@
+.setup-hint {
+    margin: var(--space-3) 0 0;
+    color: var(--color-text-muted);
+    font-size: 0.9rem;
+    text-align: center;
+}
+
+.field {
+    margin-top: var(--space-4);
+}
+
+h2 {
+    margin: 0 0 var(--space-2);
+    font-size: 1.05rem;
+}
+
+/* 현: 현 색 테두리, 고르면 현 색 면 */
+.strings {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-2);
+}
+
+.string {
+    min-height: var(--touch-target-lg);
+    padding: 0;
+    border: var(--border-width) solid;
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+    font-size: 1.5rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.string.g { border-color: var(--string-g); color: var(--string-g-text); }
+.string.d { border-color: var(--string-d); color: var(--string-d-text); }
+.string.a { border-color: var(--string-a); color: var(--string-a-text); }
+.string.e { border-color: var(--string-e); color: var(--string-e-text); }
+
+.string.selected { box-shadow: 0 0 0 var(--border-width) var(--color-text); }
+.string.g.selected { background: var(--string-g); color: var(--string-g-on); }
+.string.d.selected { background: var(--string-d); color: var(--string-d-on); }
+.string.a.selected { background: var(--string-a); color: var(--string-a-on); }
+.string.e.selected { background: var(--string-e); color: var(--string-e-on); }
+
+/* 손가락: 개방 + 1~4 */
+.fingers {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: var(--space-2);
+}
+
+.finger {
+    min-height: var(--touch-target-lg);
+    padding: 0;
+    font-size: 1.4rem;
+}
+
+.open-label {
+    font-family: var(--font-heading);
+    font-size: 1rem;
+    font-weight: 400;
+}
+
+.fixed-position {
+    margin: 0;
+    font-family: var(--font-heading);
+    font-size: 1.1rem;
+}
+
+/* 답한 뒤: 범위 안에서 가능한 모든 운지 */
+.solutions {
+    padding: var(--space-4);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background: var(--color-surface);
+}
+
+.solutions ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.solution {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius-pill);
+    font-family: var(--font-heading);
+}
+
+.solution.tone-g { background: var(--string-g); color: var(--string-g-on); }
+.solution.tone-d { background: var(--string-d); color: var(--string-d-on); }
+.solution.tone-a { background: var(--string-a); color: var(--string-a-on); }
+.solution.tone-e { background: var(--string-e); color: var(--string-e-on); }
+
+.solution.mine {
+    box-shadow: 0 0 0 var(--border-width) var(--color-text);
+}
+
+.mine-label {
+    padding: 0 var(--space-2);
+    border-radius: var(--radius-pill);
+    background: var(--color-surface);
+    color: var(--color-text);
+    font-size: 0.8rem;
+}
+
+.my-answer {
+    margin: var(--space-3) 0 0;
+    color: var(--color-danger);
+}

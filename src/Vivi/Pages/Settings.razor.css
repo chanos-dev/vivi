@@ -25,7 +25,6 @@ h2 {
 
 .stepper .btn {
     height: var(--touch-target-lg);
-    font-size: 1.5rem;
 }
 
 .value {

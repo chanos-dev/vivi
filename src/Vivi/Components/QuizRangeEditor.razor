@@ -1,0 +1,104 @@
+@* 퀴즈 출제 범위(현, 포지션, 임시표) 편집. 바꿀 때마다 정리된 값을 ValueChanged로 올린다. *@
+<section class="range" aria-label="출제 범위">
+    <div class="field">
+        <h2>현</h2>
+        <div class="strings" role="group" aria-label="출제할 현">
+            @foreach (var violinString in EViolinStringExtensions.All)
+            {
+                var s = violinString;
+                var on = Value.Strings.Contains(s);
+                <button type="button" class="string-toggle @MusicText.ToneKey(s) @(on ? "on" : null)"
+                        aria-pressed="@(on ? "true" : "false")" aria-label="@MusicText.StringName(s)"
+                        @onclick="() => ToggleStringAsync(s)">
+                    <span class="num">@s</span>
+                    <svg class="check" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+                </button>
+            }
+        </div>
+    </div>
+
+    <div class="field">
+        <h2>포지션</h2>
+        <div class="position-row">
+            <span class="row-label">부터</span>
+            <div class="stepper">
+                <button type="button" class="btn btn-icon" aria-label="시작 포지션 낮추기"
+                        disabled="@(Value.MinPosition <= Position.MinNumber)"
+                        @onclick="() => SetPositionsAsync(Value.MinPosition - 1, Value.MaxPosition)"><StepIcon /></button>
+                <output class="value" aria-live="polite"><span class="num">@Value.MinPosition</span>포지션</output>
+                <button type="button" class="btn btn-icon" aria-label="시작 포지션 높이기"
+                        disabled="@(Value.MinPosition >= Position.MaxNumber)"
+                        @onclick="() => SetPositionsAsync(Value.MinPosition + 1, Math.Max(Value.MaxPosition, Value.MinPosition + 1))"><StepIcon Increase="true" /></button>
+            </div>
+        </div>
+        <div class="position-row">
+            <span class="row-label">까지</span>
+            <div class="stepper">
+                <button type="button" class="btn btn-icon" aria-label="끝 포지션 낮추기"
+                        disabled="@(Value.MaxPosition <= Position.MinNumber)"
+                        @onclick="() => SetPositionsAsync(Math.Min(Value.MinPosition, Value.MaxPosition - 1), Value.MaxPosition - 1)"><StepIcon /></button>
+                <output class="value" aria-live="polite"><span class="num">@Value.MaxPosition</span>포지션</output>
+                <button type="button" class="btn btn-icon" aria-label="끝 포지션 높이기"
+                        disabled="@(Value.MaxPosition >= Position.MaxNumber)"
+                        @onclick="() => SetPositionsAsync(Value.MinPosition, Value.MaxPosition + 1)"><StepIcon Increase="true" /></button>
+            </div>
+        </div>
+        <p class="hint">1포지션을 포함하면 개방현도 나와요.</p>
+    </div>
+
+    <div class="field">
+        <button type="button" class="accidental-toggle @(Value.IncludeAccidentals ? "on" : null)"
+                aria-pressed="@(Value.IncludeAccidentals ? "true" : "false")" @onclick="ToggleAccidentalsAsync">
+            <span class="switch" aria-hidden="true"></span>
+            <span>임시표 포함 <span class="num">(<AccidentalMark Accidental="EAccidental.Sharp" /> · <AccidentalMark Accidental="EAccidental.Flat" />)</span></span>
+        </button>
+    </div>
+
+    <p class="summary">
+        나올 수 있는 음 <strong class="num">@pool.Count</strong>개
+        @if (pool.Count > 0)
+        {
+            <span> · <PitchLabel Pitch="pool[0]" /> ~ <PitchLabel Pitch="pool[^1]" /></span>
+        }
+    </p>
+</section>
+
+@code {
+    private QuizRange? built;
+    private IReadOnlyList<Pitch> pool = [];
+
+    [Parameter, EditorRequired]
+    public QuizRange Value { get; set; } = QuizRange.Default;
+
+    [Parameter]
+    public EventCallback<QuizRange> ValueChanged { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        if (!ReferenceEquals(built, Value))
+        {
+            built = Value;
+            pool = Value.BuildPool();
+        }
+    }
+
+    private Task ToggleStringAsync(EViolinString violinString)
+    {
+        var on = Value.Strings.Contains(violinString);
+        if (on && Value.Strings.Count == 1)
+        {
+            return Task.CompletedTask; // 최소 한 현은 남긴다.
+        }
+
+        var strings = on ? Value.Strings.Where(s => s != violinString) : Value.Strings.Append(violinString);
+        return ChangeAsync(Value with { Strings = strings.ToArray() });
+    }
+
+    private Task SetPositionsAsync(int min, int max) =>
+        ChangeAsync(Value with { MinPosition = min, MaxPosition = max });
+
+    private Task ToggleAccidentalsAsync() =>
+        ChangeAsync(Value with { IncludeAccidentals = !Value.IncludeAccidentals });
+
+    private Task ChangeAsync(QuizRange range) => ValueChanged.InvokeAsync(range.Normalize());
+}

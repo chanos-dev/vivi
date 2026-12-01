@@ -1,0 +1,54 @@
+.accidentals {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-2);
+    margin-bottom: var(--space-3);
+}
+
+.accidental {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: var(--touch-target-lg);
+    font-size: 1rem;
+}
+
+/* C D E F / G A B: 320px 화면에서도 버튼이 44px보다 넓도록 네 칸씩 */
+.letters {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-2);
+}
+
+.letter {
+    min-height: var(--touch-target-lg);
+    padding: 0;
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+    box-shadow: 0 var(--press-depth) 0 var(--color-border);
+    font-size: 1.6rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.letter:active:not(:disabled) {
+    transform: translateY(var(--press-depth));
+    box-shadow: none;
+}
+
+.letter:disabled {
+    cursor: default;
+}
+
+.letter.answer {
+    border-color: var(--color-success);
+    background: var(--color-success-soft);
+    color: var(--color-success);
+}
+
+.letter.chosen-wrong {
+    border-color: var(--color-danger);
+    background: var(--color-danger-soft);
+    color: var(--color-danger);
+}

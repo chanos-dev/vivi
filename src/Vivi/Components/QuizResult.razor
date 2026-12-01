@@ -1,0 +1,65 @@
+@* 퀴즈 한 판의 결과: 별점, 정답 수, 최고 연속 정답, 틀린 음 *@
+<section class="result" aria-live="polite">
+    <div class="stars" role="img" aria-label="별 3개 중 @(Round.Stars)개">
+        @for (var i = 0; i < 3; i++)
+        {
+            <StarIcon Filled="i < Round.Stars" />
+        }
+    </div>
+
+    <h2>@Headline</h2>
+
+    <p class="score">
+        <span class="num big">@Round.CorrectCount</span>
+        <span class="num total">/ @Round.Questions.Count</span>
+        <span>정답</span>
+    </p>
+
+    <dl class="stats">
+        <div>
+            <dt>정답률</dt>
+            <dd class="num">@(Round.CorrectCount * 100 / Round.Questions.Count)%</dd>
+        </div>
+        <div>
+            <dt>최고 연속</dt>
+            <dd class="num">@Round.BestStreak</dd>
+        </div>
+    </dl>
+
+    @if (Round.Missed.Count > 0)
+    {
+        <div class="missed">
+            <h3>다시 볼 음</h3>
+            <ul>
+                @foreach (var pitch in Round.Missed)
+                {
+                    <li class="chip-static"><PitchLabel Pitch="pitch" /></li>
+                }
+            </ul>
+        </div>
+    }
+
+    <div class="actions">
+        <button type="button" class="btn btn-primary" @onclick="OnRetry">다시 하기</button>
+        <button type="button" class="btn" @onclick="OnChangeRange">범위 바꾸기</button>
+    </div>
+</section>
+
+@code {
+    [Parameter, EditorRequired]
+    public QuizRound Round { get; set; } = default!;
+
+    [Parameter]
+    public EventCallback OnRetry { get; set; }
+
+    [Parameter]
+    public EventCallback OnChangeRange { get; set; }
+
+    private string Headline => Round.Stars switch
+    {
+        3 => "완벽해요!",
+        2 => "잘했어요!",
+        1 => "좋아요, 조금만 더!",
+        _ => "한 번 더 해 볼까요?",
+    };
+}

@@ -1,0 +1,9 @@
+@* 별 아이콘(성취 표시). 채운 별은 --color-star, 빈 별은 테두리만. *@
+<svg class="star @(Filled ? "filled" : null)" viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M12 3.2l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.6l-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z" />
+</svg>
+
+@code {
+    [Parameter]
+    public bool Filled { get; set; }
+}

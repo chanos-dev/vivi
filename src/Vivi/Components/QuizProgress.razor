@@ -1,0 +1,25 @@
+@* 퀴즈 진행: 몇 번째 문제인지, 진행 바, 연속 정답 *@
+<div class="progress">
+    <span class="count num" aria-label="@(Total)문제 중 @(Index + 1)번째">@(Index + 1) / @Total</span>
+    <div class="bar" role="progressbar" aria-label="진행" aria-valuemin="0" aria-valuemax="@Total" aria-valuenow="@Index">
+        <div class="fill" style="width: @(Percent)%"></div>
+    </div>
+    <span class="streak @(Streak >= 3 ? "hot" : null)" aria-label="연속 정답 @(Streak)개">
+        <StarIcon Filled="Streak > 0" />
+        <span class="num">@Streak</span>
+    </span>
+</div>
+
+@code {
+    /// <summary>지금 문제 번호(0부터).</summary>
+    [Parameter, EditorRequired]
+    public int Index { get; set; }
+
+    [Parameter, EditorRequired]
+    public int Total { get; set; }
+
+    [Parameter]
+    public int Streak { get; set; }
+
+    private int Percent => Total == 0 ? 0 : Index * 100 / Total;
+}

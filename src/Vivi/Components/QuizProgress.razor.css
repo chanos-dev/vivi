@@ -1,0 +1,48 @@
+.progress {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    margin-bottom: var(--space-4);
+}
+
+.count {
+    flex: none;
+    min-width: 3.2em;
+    font-size: 1.05rem;
+    font-weight: 600;
+}
+
+.bar {
+    flex: 1;
+    height: 10px;
+    border-radius: var(--radius-pill);
+    background: var(--color-border);
+    overflow: hidden;
+}
+
+.fill {
+    height: 100%;
+    border-radius: var(--radius-pill);
+    background: var(--color-primary);
+    transition: width 0.25s ease;
+}
+
+.streak {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: var(--space-1);
+    min-width: 3em;
+    color: var(--color-text-muted);
+    font-size: 1.05rem;
+    font-weight: 600;
+}
+
+.streak.hot {
+    color: var(--color-text);
+}
+
+.streak ::deep .star {
+    width: 22px;
+    height: 22px;
+}

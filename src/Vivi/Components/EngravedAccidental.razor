@@ -1,0 +1,29 @@
+@* 악보 모양의 ♭ · ♮ · ♯ 기호(Bravura). 음 읽기 퀴즈의 임시표 선택 버튼에 쓴다. *@
+<svg class="engraved" viewBox="@ViewBox" aria-hidden="true"><path d="@Path" /></svg><span class="sr-only">@Name</span>
+
+@code {
+    [Parameter, EditorRequired]
+    public EAccidental Accidental { get; set; }
+
+    private string Path => Accidental switch
+    {
+        EAccidental.Sharp => StaffGlyphs.Sharp,
+        EAccidental.Flat => StaffGlyphs.Flat,
+        _ => StaffGlyphs.Natural,
+    };
+
+    // 기호마다 위아래 끝이 달라 viewBox를 따로 둔다(단위: 오선 한 칸 = 100).
+    private string ViewBox => Accidental switch
+    {
+        EAccidental.Sharp => "-10 -150 120 300",
+        EAccidental.Flat => "-25 -186 140 266",
+        _ => "-26 -146 120 290",
+    };
+
+    private string Name => Accidental switch
+    {
+        EAccidental.Sharp => "샵",
+        EAccidental.Flat => "플랫",
+        _ => "내추럴",
+    };
+}

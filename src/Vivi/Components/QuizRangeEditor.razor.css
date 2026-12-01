@@ -1,0 +1,163 @@
+.range {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+    padding: var(--space-4);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background: var(--color-surface);
+}
+
+h2 {
+    margin: 0 0 var(--space-2);
+    font-size: 1.1rem;
+}
+
+.hint {
+    margin: var(--space-2) 0 0;
+    color: var(--color-text-muted);
+    font-size: 0.85rem;
+}
+
+/* 현 선택: 켜진 현은 현 색 면, 꺼진 현은 흰 바탕 + 점선 테두리 */
+.strings {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-2);
+}
+
+.string-toggle {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: var(--touch-target-lg);
+    padding: 0;
+    border: var(--border-width) dashed var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+    color: var(--color-text-muted);
+    font-size: 1.4rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.string-toggle.on { border-style: solid; border-color: transparent; }
+.string-toggle.g.on { background: var(--string-g); color: var(--string-g-on); }
+.string-toggle.d.on { background: var(--string-d); color: var(--string-d-on); }
+.string-toggle.a.on { background: var(--string-a); color: var(--string-a-on); }
+.string-toggle.e.on { background: var(--string-e); color: var(--string-e-on); }
+
+.check {
+    position: absolute;
+    top: var(--space-1);
+    right: var(--space-1);
+    display: none;
+    width: 14px;
+    height: 14px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.string-toggle.on .check {
+    display: block;
+}
+
+/* 포지션 범위 */
+.position-row {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+}
+
+.position-row + .position-row {
+    margin-top: var(--space-2);
+}
+
+.row-label {
+    flex: none;
+    width: 2.5em;
+    color: var(--color-text-muted);
+    font-family: var(--font-heading);
+}
+
+.stepper {
+    display: grid;
+    flex: 1;
+    grid-template-columns: var(--touch-target) 1fr var(--touch-target);
+    align-items: center;
+    gap: var(--space-2);
+}
+
+.value {
+    font-family: var(--font-heading);
+    font-size: 1.15rem;
+    text-align: center;
+}
+
+.value .num {
+    margin-right: 0.1em;
+    font-size: 1.4rem;
+    font-weight: 600;
+}
+
+/* 임시표 스위치 */
+.accidental-toggle {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    width: 100%;
+    min-height: var(--touch-target);
+    padding: 0;
+    border: 0;
+    background: none;
+    font-family: var(--font-heading);
+    font-size: 1.05rem;
+    text-align: left;
+    cursor: pointer;
+}
+
+.switch {
+    position: relative;
+    flex: none;
+    width: 52px;
+    height: 32px;
+    border-radius: var(--radius-pill);
+    background: var(--color-border);
+    transition: background 0.15s ease;
+}
+
+.switch::after {
+    content: "";
+    position: absolute;
+    top: 4px;
+    left: 4px;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--color-surface);
+    transition: transform 0.15s ease;
+}
+
+.accidental-toggle.on .switch {
+    background: var(--color-accent);
+}
+
+.accidental-toggle.on .switch::after {
+    transform: translateX(20px);
+}
+
+.summary {
+    margin: 0;
+    padding-top: var(--space-3);
+    border-top: var(--border-width) solid var(--color-border);
+    color: var(--color-text-muted);
+}
+
+.summary strong {
+    color: var(--color-text);
+    font-weight: 600;
+}

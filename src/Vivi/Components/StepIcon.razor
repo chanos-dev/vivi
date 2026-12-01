@@ -1,0 +1,10 @@
+@* 스테퍼 버튼의 − / + 아이콘. 글꼴 글리프는 버튼 가운데에 맞지 않아 SVG로 그린다. 버튼에는 .btn-icon을 함께 쓴다. *@
+<svg class="step-icon" viewBox="0 0 24 24" aria-hidden="true">
+    <path d="@(Increase ? "M5 12h14M12 5v14" : "M5 12h14")" />
+</svg>
+
+@code {
+    /// <summary>true면 +, false면 −.</summary>
+    [Parameter]
+    public bool Increase { get; set; }
+}

@@ -8,7 +8,7 @@
     </button>
 
     <div class="scroller" role="radiogroup" aria-label="포지션 선택">
-        @foreach (var position in Position.All)
+        @foreach (var position in Positions ?? Position.All)
         {
             var selected = position == Value;
             <button type="button" role="radio" aria-checked="@(selected ? "true" : "false")"
@@ -37,6 +37,10 @@
 
     [Parameter]
     public EventCallback<Position> ValueChanged { get; set; }
+
+    /// <summary>고를 수 있는 포지션. 기본은 1~<see cref="Position.MaxNumber"/> 전체.</summary>
+    [Parameter]
+    public IReadOnlyList<Position>? Positions { get; set; }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {

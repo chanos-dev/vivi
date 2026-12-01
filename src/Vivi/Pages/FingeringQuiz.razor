@@ -1,7 +1,226 @@
 @page "/quiz/fingering"
+@inject SettingsService SettingsService
 
 <PageTitle>운지 퀴즈 · Vivi</PageTitle>
 
 <PageHeader Title="운지 퀴즈" Subtitle="현 · 포지션 · 손가락 번호 맞히기" />
 
-<ComingSoon Phase="2" Description="오선보의 음을 어느 현, 몇 번 손가락으로 짚는지 맞힙니다." />
+@if (round is null)
+{
+    <QuizRangeEditor Value="range" ValueChanged="OnRangeChangedAsync" />
+    <p class="setup-hint">같은 음을 내는 운지가 여러 개면 어느 것이든 정답이에요.</p>
+    <button type="button" class="btn btn-primary quiz-start" disabled="@(pool.Count == 0)" @onclick="Start">
+        @(QuizRound.DefaultLength)문제 시작
+    </button>
+}
+else if (round.IsFinished)
+{
+    <QuizResult Round="round" OnRetry="Start" OnChangeRange="BackToSetup" />
+}
+else
+{
+    var target = round.Current;
+    var answered = state != EAnswerState.Unanswered;
+
+    <QuizProgress Index="round.Index" Total="round.Questions.Count" Streak="round.Streak" />
+
+    <div class="quiz-staff">
+        <Staff Pitch="target" MinStep="minStep" MaxStep="maxStep" State="state"
+               Label="@(answered ? $"오선보 음표: {target}" : "문제 음표")" />
+    </div>
+
+    <p class="quiz-feedback @state.CssClass()" aria-live="polite">
+        @if (state == EAnswerState.Correct)
+        {
+            <FeedbackIcon State="state" /><span>정답! <PitchLabel Pitch="target" /></span>
+        }
+        else if (state == EAnswerState.Wrong)
+        {
+            <FeedbackIcon State="state" /><span>아쉬워요. 이 음은 <PitchLabel Pitch="target" /></span>
+        }
+        else
+        {
+            <span>어디서 짚을까요?</span>
+        }
+    </p>
+
+    @if (answered)
+    {
+        <section class="solutions" aria-label="가능한 운지">
+            <h2>이렇게 짚을 수 있어요</h2>
+            <ul>
+                @foreach (var fingering in solutions)
+                {
+                    <li class="solution tone-@MusicText.ToneKey(fingering.String) @(fingering == submitted ? "mine" : null)">
+                        @MusicText.FingeringText(fingering)
+                        @if (fingering == submitted)
+                        {
+                            <span class="mine-label">내 답</span>
+                        }
+                    </li>
+                }
+            </ul>
+            @if (state == EAnswerState.Wrong && submitted is { } mine)
+            {
+                <p class="my-answer">고른 답: @MusicText.FingeringText(mine)</p>
+            }
+        </section>
+    }
+    else
+    {
+        <div class="field">
+            <h2 id="string-label">현</h2>
+            <div class="strings" role="radiogroup" aria-labelledby="string-label">
+                @foreach (var violinString in EViolinStringExtensions.All)
+                {
+                    var s = violinString;
+                    var selected = s == chosenString;
+                    <button type="button" role="radio" aria-checked="@(selected ? "true" : "false")"
+                            aria-label="@MusicText.StringName(s)"
+                            class="string @MusicText.ToneKey(s) @(selected ? "selected" : null)"
+                            @onclick="() => chosenString = s">
+                        <span class="num">@s</span>
+                    </button>
+                }
+            </div>
+        </div>
+
+        <div class="field">
+            <h2 id="finger-label">손가락</h2>
+            <div class="fingers" role="radiogroup" aria-labelledby="finger-label">
+                @for (var finger = Fingering.OpenFinger; finger <= Fingerboard.FingerCount; finger++)
+                {
+                    var f = finger;
+                    var selected = f == chosenFinger;
+                    <button type="button" role="radio" aria-checked="@(selected ? "true" : "false")"
+                            class="chip finger @(selected ? "selected" : null)" @onclick="() => chosenFinger = f">
+                        @if (f == Fingering.OpenFinger)
+                        {
+                            <span class="open-label">개방</span>
+                        }
+                        else
+                        {
+                            <span class="num">@f</span>
+                        }
+                    </button>
+                }
+            </div>
+        </div>
+
+        @if (chosenFinger != Fingering.OpenFinger)
+        {
+            <div class="field">
+                <h2>포지션</h2>
+                @if (positions.Count > 1)
+                {
+                    <PositionPicker Value="chosenPosition" ValueChanged="p => chosenPosition = p" Positions="positions" />
+                }
+                else
+                {
+                    <p class="fixed-position">@MusicText.PositionName(chosenPosition)</p>
+                }
+            </div>
+        }
+    }
+
+    <div class="quiz-footer">
+        @if (answered)
+        {
+            <button type="button" class="btn btn-primary" @onclick="Next">
+                @(round.Index + 1 == round.Questions.Count ? "결과 보기" : "다음")
+            </button>
+        }
+        else
+        {
+            <button type="button" class="btn btn-primary" disabled="@(CurrentAnswer is null)" @onclick="Submit">확인</button>
+        }
+        <button type="button" class="btn quiz-quit" @onclick="BackToSetup">그만하기</button>
+    </div>
+}
+
+@code {
+    private QuizRange range = QuizRange.Default;
+    private IReadOnlyList<Pitch> pool = [];
+    private IReadOnlyList<Position> positions = [];
+    private int minStep;
+    private int maxStep;
+    private QuizRound? round;
+    private EAnswerState state;
+
+    private EViolinString? chosenString;
+    private int? chosenFinger;
+    private Position chosenPosition = Position.First;
+    private Fingering? submitted;
+    private IReadOnlyList<Fingering> solutions = [];
+
+    /// <summary>고른 현·손가락·포지션으로 만든 답. 현이나 손가락을 아직 안 골랐으면 null.</summary>
+    private Fingering? CurrentAnswer => (chosenString, chosenFinger) switch
+    {
+        ({ } s, Fingering.OpenFinger) => Fingering.Open(s),
+        ({ } s, { } f) => new Fingering(s, chosenPosition, f),
+        _ => null,
+    };
+
+    protected override void OnInitialized() => ApplyRange(SettingsService.Current.FingeringRange.Normalize());
+
+    private async Task OnRangeChangedAsync(QuizRange value)
+    {
+        ApplyRange(value);
+        await SettingsService.UpdateAsync(s => s with { FingeringRange = value });
+    }
+
+    private void ApplyRange(QuizRange value)
+    {
+        range = value;
+        positions = value.GetPositions();
+        pool = value.BuildPool();
+        minStep = pool.Count > 0 ? pool.Min(TrebleStaff.StepOf) : TrebleStaff.BottomLineStep;
+        maxStep = pool.Count > 0 ? pool.Max(TrebleStaff.StepOf) : TrebleStaff.TopLineStep;
+    }
+
+    private void Start()
+    {
+        round = new QuizRound(pool);
+        ResetQuestion();
+    }
+
+    private void BackToSetup() => round = null;
+
+    private void Submit()
+    {
+        if (round is null || CurrentAnswer is not { } answer)
+        {
+            return;
+        }
+
+        var target = round.Current;
+        submitted = answer;
+        state = QuizJudge.IsCorrectFingering(target, answer) ? EAnswerState.Correct : EAnswerState.Wrong;
+        solutions = Fingerboard.GetFingerings(target, range.MinPosition, range.MaxPosition)
+            .Where(range.Covers)
+            .OrderBy(f => f.String)
+            .ThenBy(f => f.Position?.Number ?? 0)
+            .ToArray();
+    }
+
+    private void Next()
+    {
+        if (round is null || round.IsFinished || state == EAnswerState.Unanswered)
+        {
+            return;
+        }
+
+        round.Record(state == EAnswerState.Correct);
+        ResetQuestion();
+    }
+
+    private void ResetQuestion()
+    {
+        state = EAnswerState.Unanswered;
+        chosenString = null;
+        chosenFinger = null;
+        chosenPosition = positions.Count > 0 ? positions[0] : Position.First;
+        submitted = null;
+        solutions = [];
+    }
+}

@@ -27,7 +27,7 @@ public class FingerboardTests
         Assert.Contains(F(EViolinString.D, 1, 4), fingerings);  // 1포지션 4번
         Assert.Contains(F(EViolinString.D, 3, 2), fingerings);  // 3포지션 2번
         Assert.Contains(F(EViolinString.G, 5, 4), fingerings);  // G현 5포지션 4번
-        Assert.Contains(F(EViolinString.G, 8, 1), fingerings);  // G현 8포지션 1번
+        Assert.Contains(F(EViolinString.G, 7, 2), fingerings);  // G현 7포지션 2번
         Assert.DoesNotContain(fingerings, f => f.String == EViolinString.E);
     }
 
@@ -85,9 +85,9 @@ public class FingerboardTests
     }
 
     [Fact]
-    public void HighestPosition_FourthFingerOnE_IsD7()
+    public void HighestPosition_FourthFingerOnE_IsA6()
     {
-        Assert.Contains(F(EViolinString.E, Position.MaxNumber, 4), Fingerboard.GetFingerings(Pitch.Parse("D7")));
+        Assert.Contains(F(EViolinString.E, Position.MaxNumber, 4), Fingerboard.GetFingerings(Pitch.Parse("A6")));
     }
 
     [Fact]
