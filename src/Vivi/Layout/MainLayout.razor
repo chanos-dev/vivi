@@ -1,8 +1,13 @@
 @inherits LayoutComponentBase
+@inject NavigationManager NavigationManager
 
+@* 페이지(body)는 스크롤하지 않고 본문 영역만 스크롤한다. 탭바는 그 아래 칸이라 스크롤·튕김에도 움직이지 않는다. *@
 <div class="app-shell">
-    <main class="app-main">
-        @Body
+    @* @key: 페이지를 옮기면 스크롤 영역을 새로 만들어 맨 위에서 시작한다. *@
+    <main class="app-main" @key="NavigationManager.Uri">
+        <div class="app-content">
+            @Body
+        </div>
     </main>
     <NavMenu />
 </div>

@@ -131,4 +131,6 @@ tests/Vivi.Core.Tests/  Vivi.Core 단위 테스트 (xUnit)
   - 글자는 Fredoka Bold 글리프를 SVG 패스로 넣어 웹폰트 없이 그린다.
   - 진행률은 `--blazor-load-percentage`와 `--blazor-load-percentage-text` CSS 변수로만 표시한다(JS 없음).
   - `prefers-reduced-motion`이면 애니메이션을 멈춘다.
+- **스크롤 구조:** `body`는 스크롤하지 않는다. `MainLayout`의 `.app-shell`이 화면을 채우고 `.app-main`만 스크롤하며, 탭바는 그 아래 칸이다(`position: fixed`를 쓰지 않는다. 모바일에서 스크롤·튕김 때 탭바가 밀리거나 사라진다).
+  - 스크롤 위치를 다룰 때는 `window`가 아니라 `.app-main`을 기준으로 한다. 페이지를 옮기면 `@key`로 `.app-main`을 새로 만들어 맨 위에서 시작한다.
 - `index.html`의 base 경로는 런타임 스크립트로 설정한다. 빌드 후 파일을 수정하면 서비스 워커의 무결성 해시가 깨진다.

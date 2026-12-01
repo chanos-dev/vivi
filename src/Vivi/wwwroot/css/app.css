@@ -93,7 +93,8 @@ body {
     word-break: keep-all;
     overflow-wrap: anywhere;
     -webkit-tap-highlight-color: transparent;
-    overscroll-behavior-y: none;
+    overflow: hidden; /* 스크롤은 .app-main 안에서만 한다(탭바 고정) */
+    overscroll-behavior: none;
 }
 
 h1,
