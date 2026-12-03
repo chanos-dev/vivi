@@ -1,4 +1,33 @@
 /* ==========================================================================
+   Fonts — 앱에 포함한 파일(wwwroot/fonts)만 쓴다. 네트워크 없이도 같은 서체로 보인다.
+   Fredoka·Jua·고운돋움 모두 SIL OFL 1.1 (docs/licenses). 필요한 글자만 추린 woff2.
+   ========================================================================== */
+
+@font-face {
+    font-family: "Fredoka";
+    font-style: normal;
+    font-weight: 400 700;
+    font-display: swap;
+    src: url("../fonts/Fredoka.woff2") format("woff2");
+}
+
+@font-face {
+    font-family: "Jua";
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url("../fonts/Jua.woff2") format("woff2");
+}
+
+@font-face {
+    font-family: "Gowun Dodum";
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url("../fonts/GowunDodum.woff2") format("woff2");
+}
+
+/* ==========================================================================
    Design tokens — "Doremi" (시안 5)
    ========================================================================== */
 

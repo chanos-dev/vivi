@@ -104,7 +104,9 @@ tests/Vivi.Core.Tests/  Vivi.Core 단위 테스트 (xUnit)
   - `--font-body` = 고운돋움: 본문과 설명.
   - `--font-latin` = Fredoka: 워드마크, 음 이름(A4), Hz, 센트, 손가락 번호, 레벨, 통계 숫자. `.num` 클래스를 쓴다.
   - Fredoka에는 ♯/♭ 글자가 없다. 음 이름은 문자열로 출력하지 말고 `<PitchLabel />`(임시표는 `<AccidentalMark />` SVG)로 그린다.
-  - 폰트는 Google Fonts로 불러오고, 서비스 워커가 런타임에 캐시한다.
+  - 폰트는 CDN에서 받지 않고 앱에 넣는다: `wwwroot/fonts/*.woff2`, `app.css` 맨 위의 `@font-face`. 네트워크 없이 쓰는 것이 기본 사용 환경이기 때문이다.
+    - 필요한 글자만 추린 파일이다(Fredoka: 라틴 + wght 400~700 가변, Jua·고운돋움: 라틴 + 한글 전체 + 기본 문장부호). 만드는 방법은 `docs/fonts.md`.
+    - 외부 URL의 폰트·스타일·스크립트를 추가하지 않는다. 라이선스 전문은 `docs/licenses/`.
 - **워드마크:** `<Wordmark />` 컴포넌트를 쓴다. Fredoka Bold 소문자 `vivi`이고, 글자마다 G·D·A·E 색을 순서대로 입힌다. 텍스트로 쓸 때도 항상 소문자 `vivi`로 쓴다.
 - **앱 아이콘:** Cream 바탕에 G현 보라 둥근 `v`(Fredoka Bold, 패스로 변환)와 A현 주황 마침표. 원본, 대안, 생성 방법은 `docs/brand/`에 있다.
 - **형태:**

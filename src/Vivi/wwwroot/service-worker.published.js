@@ -33,28 +33,12 @@ async function onActivate(event) {
     // Delete unused caches
     const cacheKeys = await caches.keys();
     await Promise.all(cacheKeys
-        .filter(key => key.startsWith(cacheNamePrefix) && key !== cacheName)
+        // 'google-fonts': 폰트를 CDN에서 받던 때의 캐시. 지금은 폰트가 앱 자산이라 지운다.
+        .filter(key => (key.startsWith(cacheNamePrefix) && key !== cacheName) || key === 'google-fonts')
         .map(key => caches.delete(key)));
 }
 
-// Google Fonts(Fredoka, Jua, 고운돋움)는 처음 받을 때 캐시해 두고 오프라인에서도 쓴다.
-const fontCacheName = 'google-fonts';
-const fontHosts = ['fonts.googleapis.com', 'fonts.gstatic.com'];
-
 async function onFetch(event) {
-    if (event.request.method === 'GET' && fontHosts.includes(new URL(event.request.url).hostname)) {
-        const fontCache = await caches.open(fontCacheName);
-        const cachedFont = await fontCache.match(event.request);
-        if (cachedFont) {
-            return cachedFont;
-        }
-        const response = await fetch(event.request);
-        if (response.ok || response.type === 'opaque') {
-            await fontCache.put(event.request, response.clone());
-        }
-        return response;
-    }
-
     let cachedResponse = null;
     if (event.request.method === 'GET') {
         // For all navigation requests, try to serve index.html from cache,
