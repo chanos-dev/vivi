@@ -89,6 +89,7 @@
     --radius-pill: 999px;
     --border-width: 2px;
     --press-depth: 4px;
+    --shadow-float: 0 -6px 18px rgba(42, 37, 64, 0.16); /* 화면 아래에 떠 있는 카드(지판 지도 정보 카드) */
 
     /* Sizing */
     --touch-target: 44px;

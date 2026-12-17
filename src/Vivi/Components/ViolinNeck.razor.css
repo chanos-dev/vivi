@@ -30,6 +30,7 @@
 
 .neck {
     position: relative;
+    height: var(--neck-height, 520px); /* 부모가 화면에 맞춰 줄일 수 있다(지판 지도의 넓은 화면) */
 }
 
 .neck-svg {

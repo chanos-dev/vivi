@@ -9,7 +9,7 @@
             }
         </div>
 
-        <div class="neck" style="height: @(Px(NeckHeight))">
+        <div class="neck">
             <svg class="neck-svg" viewBox="0 0 100 @NeckHeight" preserveAspectRatio="none" aria-hidden="true">
                 <polygon class="board" points="@BoardPoints()" />
                 @if (windowStart <= 0)
@@ -30,7 +30,7 @@
                 var y = Y(m.Semitones);
                 <button type="button"
                         class="marker @(m.IsPrimary ? "primary" : "variant") @MusicText.ToneKey(m.String) @(isSelected ? "selected" : null)"
-                        style="left: @Pct(StringX(m.String, m.Semitones)); top: @Px(y)"
+                        style="left: @Pct(StringX(m.String, m.Semitones)); top: @Pct(y / NeckHeight * 100)"
                         aria-pressed="@(isSelected ? "true" : "false")"
                         aria-label="@MarkerLabel(m)"
                         @onclick="() => SelectedChanged.InvokeAsync(m)">
@@ -54,7 +54,10 @@
 </div>
 
 @code {
-    /// <summary>넥 그림 영역의 높이(px).</summary>
+    /// <summary>
+    /// 넥 그림의 좌표 높이. 화면에 그리는 높이는 CSS의 <c>--neck-height</c>(기본 520px)가 정하고,
+    /// 점은 그 높이에 대한 %로 놓는다. 그래서 부모가 <c>--neck-height</c>를 줄이면 지판 전체가 함께 줄어든다.
+    /// </summary>
     private const int NeckHeight = 520;
 
     /// <summary>지판 끝(브리지 쪽)까지의 반음 수.</summary>
@@ -115,6 +118,4 @@
     private static string Num(double value) => value.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
 
     private static string Pct(double value) => Num(value) + "%";
-
-    private static string Px(double value) => Num(value) + "px";
 }

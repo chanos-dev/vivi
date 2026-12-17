@@ -1,5 +1,7 @@
 @page "/fingerboard"
+@implements IAsyncDisposable
 @inject SettingsService SettingsService
+@inject IJSRuntime JS
 
 <PageTitle>지판 지도 · Vivi</PageTitle>
 
@@ -17,41 +19,50 @@
     <span class="legend"><span class="legend-dot" aria-hidden="true"></span>낮게·높게 짚는 자리</span>
 </div>
 
-<ViolinNeck Markers="markers" ShowNames="showNames" Selected="selected" SelectedChanged="OnMarkerSelected" />
+@* 작은 화면: 정보 카드가 화면 아래(탭바 위)에 붙어 있어 누른 자리를 스크롤 없이 확인한다.
+   넓은 화면(720px 이상): 지판 왼쪽, 정보 카드 오른쪽 2단. *@
+<div class="map" @ref="map">
+    <ViolinNeck Markers="markers" ShowNames="showNames" Selected="selected" SelectedChanged="OnMarkerSelected" />
 
-@if (selected is { } marker && selectedEntry is { } entry)
-{
-    var fingering = new Fingering(entry.String, position, entry.Finger);
-    var concertPitch = SettingsService.Current.ConcertPitch;
-
-    <section class="detail" aria-live="polite">
-        <div class="detail-head">
-            <span class="detail-pitch"><PitchLabel Pitch="entry.Pitch" /></span>
-            <div class="detail-meta">
-                <span class="badge @MusicText.ToneKey(entry.String)">@MusicText.FingeringText(fingering)@VariantSuffix(entry)</span>
-                <span class="hz num">@concertPitch.FrequencyOf(entry.Pitch).ToString("0.0") Hz <small>(A4 = @concertPitch.A4Hz.ToString("0.#") Hz)</small></span>
-            </div>
-        </div>
-
-        @if (marker.Entries.Count > 1)
+    <section class="detail @(selected is { Entries.Count: > 1 } ? "multi" : null)" aria-live="polite" aria-label="누른 자리 정보">
+        @if (selected is { } marker && selectedEntry is { } entry)
         {
-            <div class="entry-picker" role="radiogroup" aria-label="이 자리를 짚는 운지">
-                @foreach (var option in marker.Entries)
+            @* 작은 화면: 한 가지 이름만 보여 주고, 같은 자리의 다른 이름은 칩으로 고른다. *@
+            <div class="single">
+                @EntryHead(entry)
+
+                @if (marker.Entries.Count > 1)
                 {
-                    var o = option;
-                    <button type="button" role="radio" aria-checked="@(o == entry ? "true" : "false")"
-                            class="chip @(o == entry ? "selected" : null)" @onclick="() => selectedEntry = o">
-                        <PitchLabel Pitch="o.Pitch" /> · @MusicText.FingerName(o.Finger)@VariantSuffix(o)
-                    </button>
+                    <div class="entry-picker" role="radiogroup" aria-label="이 자리를 짚는 운지">
+                        @foreach (var option in marker.Entries)
+                        {
+                            var o = option;
+                            <button type="button" role="radio" aria-checked="@(o == entry ? "true" : "false")"
+                                    class="chip @(o == entry ? "selected" : null)" @onclick="() => selectedEntry = o">
+                                <PitchLabel Pitch="o.Pitch" /> · @MusicText.FingerName(o.Finger)@VariantSuffix(o)
+                            </button>
+                        }
+                    </div>
                 }
             </div>
+
+            @* 넓은 화면: 자리가 넉넉하므로 같은 자리의 이름을 모두 쌓아서 보여 준다. *@
+            @if (marker.Entries.Count > 1)
+            {
+                <ul class="stack">
+                    @foreach (var option in marker.Entries)
+                    {
+                        <li>@EntryHead(option)</li>
+                    }
+                </ul>
+            }
+        }
+        else
+        {
+            <p class="hint">손가락 자리를 누르면 음 이름과 주파수를 보여드려요.</p>
         }
     </section>
-}
-else
-{
-    <p class="hint">손가락 자리를 누르면 음 이름과 주파수를 보여드려요.</p>
-}
+</div>
 
 @code {
     private Position position = Position.First;
@@ -59,6 +70,9 @@ else
     private bool showNames;
     private NeckMarker? selected;
     private FingerPlacement? selectedEntry;
+    private ElementReference map;
+    private IJSObjectReference? module;
+    private bool revealPending;
 
     protected override void OnInitialized() => markers = NeckMarker.Build(position);
 
@@ -67,19 +81,56 @@ else
         position = value;
         markers = NeckMarker.Build(position);
 
-        // 같은 현·같은 손가락 번호의 기본 자리로 선택을 옮긴다.
-        if (selectedEntry is { } entry)
-        {
-            selected = markers.FirstOrDefault(m => m.String == entry.String && m.IsPrimary && m.Lead.Finger == entry.Finger);
-            selectedEntry = selected?.Lead;
-        }
+        // 포지션을 바꾸면 고른 자리를 지우고 안내 문구로 돌아간다.
+        selected = null;
+        selectedEntry = null;
     }
 
     private void OnMarkerSelected(NeckMarker marker)
     {
         selected = marker;
         selectedEntry = marker.Lead;
+        revealPending = true;
     }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!revealPending)
+        {
+            return;
+        }
+
+        // 고른 자리가 아래에 붙은 정보 카드에 가려지면 지판을 그만큼 올린다.
+        revealPending = false;
+        module ??= await JS.InvokeAsync<IJSObjectReference>("import", "./Pages/FingerboardMap.razor.js");
+        await module.InvokeVoidAsync("revealSelected", map);
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        try
+        {
+            if (module is not null)
+            {
+                await module.DisposeAsync();
+            }
+        }
+        catch (JSDisconnectedException)
+        {
+        }
+    }
+
+    private RenderFragment EntryHead(FingerPlacement entry) => __builder =>
+    {
+        var concertPitch = SettingsService.Current.ConcertPitch;
+        <div class="detail-head">
+            <span class="detail-pitch"><PitchLabel Pitch="entry.Pitch" /></span>
+            <div class="detail-meta">
+                <span class="badge @MusicText.ToneKey(entry.String)">@MusicText.FingeringText(new Fingering(entry.String, position, entry.Finger))@VariantSuffix(entry)</span>
+                <span class="hz num">@concertPitch.FrequencyOf(entry.Pitch).ToString("0.0") Hz <small>(A4 = @concertPitch.A4Hz.ToString("0.#") Hz)</small></span>
+            </div>
+        </div>
+    };
 
     private static string VariantSuffix(FingerPlacement placement) => placement.Reach switch
     {

@@ -27,35 +27,46 @@
     border-radius: 50%;
 }
 
+.map {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+}
+
+/* 작은 화면: 스크롤 영역(.app-main) 아래 끝에 붙는다. 지판은 카드 밑으로 스크롤된다. */
+.detail {
+    position: sticky;
+    bottom: var(--space-2);
+    z-index: 1;
+    padding: var(--space-3) var(--space-4);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-float);
+}
+
 .hint {
-    margin-top: var(--space-5);
+    margin: 0;
     color: var(--color-text-muted);
     text-align: center;
 }
 
-.detail {
-    margin-top: var(--space-5);
-    padding: var(--space-4);
-    border: var(--border-width) solid var(--color-border);
-    border-radius: var(--radius-lg);
-    background: var(--color-surface);
-}
-
+/* 작은 화면에서는 지판을 덜 가리도록 한 줄로 납작하게 둔다. */
 .detail-head {
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
-    gap: var(--space-3) var(--space-4);
+    gap: var(--space-3);
 }
 
 .detail-pitch {
-    font-size: 3rem;
+    flex: none;
+    font-size: 2.25rem;
     line-height: 1;
 }
 
 .detail-meta {
     display: flex;
-    flex: 1 1 180px;
+    flex: 1 1 0;
     flex-direction: column;
     align-items: flex-start;
     gap: var(--space-2);
@@ -65,7 +76,7 @@
 .badge {
     padding: var(--space-1) var(--space-3);
     border-radius: var(--radius-lg);
-    word-break: keep-all; /* 한글을 글자가 아닌 단어 단위로 줄바꿈 */
+    white-space: nowrap; /* "… 3번 (낮게)"가 두 줄로 나뉘지 않게 한다 */
     font-family: var(--font-heading);
     font-size: 0.95rem;
 }
@@ -82,13 +93,80 @@
 }
 
 .entry-picker {
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--space-2);
-    margin-top: var(--space-4);
+    margin-top: var(--space-3);
+}
+
+.entry-picker .chip {
+    padding: 0 var(--space-2);
+    font-size: 0.9rem;
+    white-space: nowrap;
 }
 
 .badge.g { background: var(--string-g); color: var(--string-g-on); }
 .badge.d { background: var(--string-d); color: var(--string-d-on); }
 .badge.a { background: var(--string-a); color: var(--string-a-on); }
 .badge.e { background: var(--string-e); color: var(--string-e-on); }
+
+.stack {
+    display: none; /* 넓은 화면에서만 쓴다 */
+    flex-direction: column;
+    gap: var(--space-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.stack li + li {
+    padding-top: var(--space-4);
+    border-top: var(--border-width) solid var(--color-border);
+}
+
+/* 넓은 화면(태블릿, 가로 모드): 지판 왼쪽, 정보 카드 오른쪽. 720px = --content-max-width */
+@media (min-width: 720px) {
+    /* 지판이 한 화면에 들어오도록 높이를 화면에 맞춘다.
+       23rem = 지판 위쪽(제목, 포지션 선택, 도구 줄, 현 이름)과 아래쪽(여백, 탭바)을 합친 높이. */
+    .map {
+        --neck-height: clamp(
+            20rem,
+            calc(100dvh - 23rem - env(safe-area-inset-top) - env(safe-area-inset-bottom)),
+            520px);
+        flex-direction: row;
+        align-items: flex-start;
+        gap: var(--space-5);
+    }
+
+    .map ::deep .neck-area {
+        flex: 0 1 360px;
+    }
+
+    .detail {
+        top: var(--space-4);
+        bottom: auto;
+        flex: 1 1 0;
+        min-width: 0;
+        margin-top: var(--space-6); /* 현 이름 줄 아래, 지판 윗변에 맞춘다 */
+        padding: var(--space-4);
+        box-shadow: none;
+    }
+
+    .detail-pitch {
+        font-size: 2.5rem; /* 3rem이면 가장 긴 운지 문구("A현 · 4포지션 · 3번 (낮게)")가 한 줄에 안 들어간다 */
+    }
+
+    .badge {
+        padding: var(--space-1) var(--space-2);
+        font-size: 0.9rem;
+    }
+
+    /* 같은 자리의 이름이 여럿이면 고르는 칩 대신 모두 쌓아서 보여 준다. */
+    .detail.multi .single {
+        display: none;
+    }
+
+    .stack {
+        display: flex;
+    }
+}

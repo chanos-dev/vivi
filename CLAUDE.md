@@ -120,6 +120,7 @@ tests/Vivi.Core.Tests/  Vivi.Core 단위 테스트 (xUnit)
 - **사용성:**
   - 터치 영역은 최소 44px, 주요 동작은 56px. 텍스트 대비는 4.5:1 이상.
   - 가장 좁은 화면(320px)에서도 확인한다.
+  - 넓은 화면(720px 이상 = `--content-max-width`, 태블릿·가로 모드)에서는 그림과 정보를 나란히 놓는다. 예: 지판 지도는 지판 왼쪽, 정보 카드 오른쪽.
   - 한글은 단어 단위로 줄바꿈한다(전역 `word-break: keep-all`).
   - 가로 스크롤 영역에는 넘길 수 있는 방향을 알려주는 표시(화살표)를 둔다. 예: `PositionPicker`.
 
@@ -134,5 +135,6 @@ tests/Vivi.Core.Tests/  Vivi.Core 단위 테스트 (xUnit)
   - 진행률은 `--blazor-load-percentage`와 `--blazor-load-percentage-text` CSS 변수로만 표시한다(JS 없음).
   - `prefers-reduced-motion`이면 애니메이션을 멈춘다.
 - **스크롤 구조:** `body`는 스크롤하지 않는다. `MainLayout`의 `.app-shell`이 화면을 채우고 `.app-main`만 스크롤하며, 탭바는 그 아래 칸이다(`position: fixed`를 쓰지 않는다. 모바일에서 스크롤·튕김 때 탭바가 밀리거나 사라진다).
+  - 화면 아래에 계속 보여야 하는 것(지판 지도의 정보 카드)은 `.app-main` 안에서 `position: sticky; bottom`으로 붙인다. 가려지는 대상은 JS로 스크롤해 보이게 한다(`FingerboardMap.razor.js`).
   - 스크롤 위치를 다룰 때는 `window`가 아니라 `.app-main`을 기준으로 한다. 페이지를 옮기면 `@key`로 `.app-main`을 새로 만들어 맨 위에서 시작한다.
 - `index.html`의 base 경로는 런타임 스크립트로 설정한다. 빌드 후 파일을 수정하면 서비스 워커의 무결성 해시가 깨진다.
