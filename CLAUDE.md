@@ -51,7 +51,7 @@ tests/Vivi.Core.Tests/  Vivi.Core 단위 테스트 (xUnit)
 - **포지션:** `Position` 1~7(`Position.MaxNumber`). 8포지션 이상은 포지션 번호로 운지를 외우지 않는 고급 영역이라 다루지 않는다. 반 포지션은 다루지 않는다(1포지션의 낮게 짚는 자리로 표현된다).
 - **운지 규칙(`Fingerboard`):**
   - 1포지션 이상에서 p포지션 f번 손가락은 개방현에서 (p−1)+f 글자 위의 음을 짚는다. ♯·♭은 같은 손가락을 높게·낮게 짚는 것으로 본다.
-  - 개방현 글자에 ♯이 붙은 음(A현의 A♯)은 예외로 1포지션 낮은 1번이다.
+  - 손 모양의 양 끝 자리는 이웃 글자로도 쓴다(모든 포지션): 낮은 1번 자리는 한 글자 아래의 ♯(G현 1포지션: A♭ = G♯), 높은 4번 자리는 한 글자 위의 ♭(G현 1포지션: D♯ = E♭). `GetFingerings`와 `GetPlacements`(지판 지도, 퀴즈 출제)가 같은 규칙을 쓴다.
   - 개방현은 `Finger` 0, `Position` null이다.
   - 운지 퀴즈는 `GetFingerings`가 돌려주는 어느 운지든 정답이다.
 - **오선보(`Vivi.Core/Notation/TrebleStaff`):** 자리(step)는 맨 아래 줄 E4 = 0부터 줄·칸마다 1씩. 짝수는 줄, 홀수는 칸, 덧줄은 `LedgerLineSteps`.

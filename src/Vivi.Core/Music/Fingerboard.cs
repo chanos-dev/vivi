@@ -6,7 +6,8 @@ namespace Vivi.Core.Music;
 /// <remarks>
 /// p포지션의 f번 손가락은 개방현에서 (p − 1) + f 글자 위의 음을 짚는다.
 /// 예를 들어 A현 1포지션 1번은 B, 3포지션 1번은 D다. ♯과 ♭은 같은 손가락을 높게·낮게 짚는 것(high/low)으로 본다.
-/// 개방현 글자에 ♯이 붙은 음(A현의 A♯)은 예외로 1포지션 1번(낮은 1번)으로 짚는다.
+/// 손 모양의 양 끝 자리는 이웃 글자로도 쓴다: 낮은 1번 자리는 한 글자 아래의 ♯(G현 1포지션의 G♯ = A♭ 자리),
+/// 높은 4번 자리는 한 글자 위의 ♭(G현 1포지션의 E♭ = D♯ 자리)이다.
 /// </remarks>
 public static class Fingerboard
 {
@@ -39,14 +40,24 @@ public static class Fingerboard
                 continue;
             }
 
-            if (letterSteps == 0 && semitones == 1 && minPosition <= 1 && maxPosition >= 1)
+            // 손 모양의 양 끝: ♯은 한 글자 위를 짚는 1번을 낮게, ♭은 한 글자 아래를 짚는 4번을 높게 짚어도 된다.
+            if (pitch.Accidental == EAccidental.Sharp)
             {
-                result.Add(new Fingering(violinString, Position.First, 1));
+                Add(letterSteps + 1, 1);
             }
 
             for (var finger = 1; finger <= FingerCount; finger++)
             {
-                var positionNumber = letterSteps - finger + 1;
+                Add(letterSteps - finger + 1, finger);
+            }
+
+            if (pitch.Accidental == EAccidental.Flat)
+            {
+                Add(letterSteps - FingerCount, FingerCount);
+            }
+
+            void Add(int positionNumber, int finger)
+            {
                 if (positionNumber >= Math.Max(minPosition, Position.MinNumber) &&
                     positionNumber <= Math.Min(maxPosition, Position.MaxNumber))
                 {
@@ -91,6 +102,8 @@ public static class Fingerboard
     /// <remarks>
     /// E♯·B♯·C♭·F♭처럼 드문 표기는 같은 소리의 흔한 표기(F·C·B·E)로 바꿔 쓴다.
     /// 다만 그 자리에 이미 다른 손가락이 있거나 개방현 자리면 넣지 않는다.
+    /// 손 모양의 양 끝인 낮은 1번과 높은 4번 자리에는 이웃 글자의 표기도 함께 넣는다
+    /// (G현 1포지션 낮은 1번: A♭과 G♯, 높은 4번: D♯과 E♭).
     /// </remarks>
     public static IReadOnlyList<FingerPlacement> GetPlacements(EViolinString violinString, Position position)
     {
@@ -109,6 +122,14 @@ public static class Fingerboard
             }
         }
 
+        // 손 모양의 양 끝(낮은 1번, 높은 4번) 자리는 이웃 글자의 ♯·♭으로도 쓴다.
+        // 예: G현 1포지션 낮은 1번은 A♭이면서 G♯, 높은 4번은 D♯이면서 E♭. GetFingerings의 규칙과 같다.
+        foreach (var edge in result.Where(IsHandEdge).ToArray())
+        {
+            var other = Pitch.FromMidi(edge.Pitch.Midi, preferFlat: edge.Reach == EFingerReach.High);
+            result.Add(edge with { Pitch = other });
+        }
+
         foreach (var placement in rare)
         {
             if (placement.Semitones > 0 && result.All(p => p.Semitones != placement.Semitones))
@@ -120,4 +141,9 @@ public static class Fingerboard
 
         return result.OrderBy(p => p.Semitones).ThenBy(p => p.Finger).ToArray();
     }
+
+    /// <summary>낮은 1번 또는 높은 4번 자리(이웃 손가락과 겹치지 않는 손 모양의 끝)인가.</summary>
+    private static bool IsHandEdge(FingerPlacement placement) =>
+        (placement.Finger == 1 && placement.Reach == EFingerReach.Low) ||
+        (placement.Finger == FingerCount && placement.Reach == EFingerReach.High);
 }

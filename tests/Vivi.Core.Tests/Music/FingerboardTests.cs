@@ -141,6 +141,61 @@ public class FingerboardTests
         Assert.DoesNotContain(placements, p => !p.Pitch.IsCommonSpelling);
     }
 
+    [Theory]
+    [InlineData(EViolinString.G, "Ab3", "G#3")]
+    [InlineData(EViolinString.D, "Eb4", "D#4")]
+    [InlineData(EViolinString.A, "Bb4", "A#4")]
+    public void GetPlacements_FirstPositionLowFirst_HasFlatAndOpenSharp(EViolinString violinString, string flat, string sharp)
+    {
+        var lowFirst = Fingerboard.GetPlacements(violinString, Position.First).Where(p => p.Semitones == 1).ToList();
+
+        Assert.Equal([Pitch.Parse(flat), Pitch.Parse(sharp)], lowFirst.Select(p => p.Pitch));
+        Assert.All(lowFirst, p => Assert.Equal((1, EFingerReach.Low), (p.Finger, p.Reach)));
+        Assert.All(lowFirst, p => Assert.True(Fingerboard.CanPlay(new Fingering(violinString, Position.First, p.Finger), p.Pitch)));
+    }
+
+    [Theory]
+    [InlineData(EViolinString.G, 1, 4, "D#4", "Eb4")]  // 높은 4번
+    [InlineData(EViolinString.G, 2, 1, "A#3", "Bb3")]  // 2포지션 낮은 1번
+    [InlineData(EViolinString.A, 3, 4, "G#5", "Ab5")]  // 3포지션 높은 4번
+    [InlineData(EViolinString.E, 4, 1, "A#5", "Bb5")]  // 4포지션 낮은 1번
+    public void GetPlacements_HandEdges_HaveBothSpellingsInEveryPosition(
+        EViolinString violinString, int position, int finger, string sharp, string flat)
+    {
+        var expected = new[] { Pitch.Parse(sharp), Pitch.Parse(flat) };
+        var edge = Fingerboard.GetPlacements(violinString, new Position(position))
+            .Where(p => p.Finger == finger && p.Pitch.Midi == expected[0].Midi)
+            .ToList();
+
+        Assert.Equal(expected.OrderBy(p => p.DiatonicIndex), edge.Select(p => p.Pitch).OrderBy(p => p.DiatonicIndex));
+        Assert.All(edge, p => Assert.True(Fingerboard.CanPlay(new Fingering(violinString, new Position(position), finger), p.Pitch)));
+    }
+
+    [Fact]
+    public void GetPlacements_EveryPlacementIsAValidFingering()
+    {
+        foreach (var violinString in EViolinStringExtensions.All)
+        {
+            foreach (var position in Position.All)
+            {
+                foreach (var placement in Fingerboard.GetPlacements(violinString, position).Where(p => p.Pitch.Accidental != EAccidental.Natural))
+                {
+                    Assert.True(
+                        Fingerboard.CanPlay(new Fingering(violinString, position, placement.Finger), placement.Pitch),
+                        $"{violinString} {position.Number}-{placement.Finger} {placement.Pitch}");
+                }
+            }
+        }
+    }
+
+    [Fact]
+    public void GetPlacements_OpenSharp_OnlyInFirstPositionAndCommonSpelling()
+    {
+        // E현의 반음 위는 F(기본 1번)이고 E♯으로는 쓰지 않는다.
+        Assert.DoesNotContain(Fingerboard.GetPlacements(EViolinString.E, Position.First), p => p.Pitch == Pitch.Parse("E#5"));
+        Assert.DoesNotContain(Fingerboard.GetPlacements(EViolinString.G, new Position(2)), p => p.Pitch == Pitch.Parse("G#3"));
+    }
+
     [Fact]
     public void GetPlacements_VariantsCanShareASemitone()
     {
