@@ -1,0 +1,156 @@
+@* 조표 선택: 도구 줄의 버튼 하나. 누르면 작은 화면에서는 아래에서 올라오는 시트, 넓은 화면에서는 버튼 아래 창으로 열린다. *@
+@implements IAsyncDisposable
+@inject IJSRuntime JS
+
+<button type="button" class="chip key-button @(Value.IsNone ? null : "set")" @ref="button"
+        aria-haspopup="dialog" aria-label="조표: @Describe(Value)" @onclick="OpenAsync">
+    @if (Value.IsNone)
+    {
+        <span>조표</span>
+    }
+    else
+    {
+        <KeySignatureMarks Key="Value" />
+        <span>@TonicName(Value)<span class="major">장조</span></span>
+    }
+    <svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
+</button>
+
+<dialog class="key-dialog" @ref="dialog" aria-labelledby="key-dialog-title">
+    <div class="sheet">
+        <div class="sheet-head">
+            <h2 id="key-dialog-title">조표</h2>
+            <span class="sheet-note">번호 순서대로 붙어요</span>
+            <button type="button" class="btn btn-icon close" aria-label="닫기" @onclick="CloseAsync">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" /></svg>
+            </button>
+        </div>
+
+        <div class="keys" role="radiogroup" aria-labelledby="key-dialog-title">
+            @Tile(KeySignature.None)
+            @Section(EAccidental.Sharp, "샤프", KeySignature.All.Where(k => k.Fifths > 0))
+            @Section(EAccidental.Flat, "플랫", KeySignature.All.Where(k => k.Fifths < 0).Reverse())
+        </div>
+    </div>
+</dialog>
+
+@code {
+    private ElementReference button;
+    private ElementReference dialog;
+    private IJSObjectReference? module;
+
+    [Parameter, EditorRequired]
+    public KeySignature Value { get; set; }
+
+    [Parameter]
+    public EventCallback<KeySignature> ValueChanged { get; set; }
+
+    private static string Describe(KeySignature key) =>
+        key.IsNone ? MusicText.KeyDescription(key) : $"{MusicText.KeyName(key)}, {MusicText.KeyDescription(key)}";
+
+    private static RenderFragment TonicName(KeySignature key) => __builder =>
+    {
+        var (letter, accidental) = key.MajorTonic;
+        <span class="num">@letter<AccidentalMark Accidental="accidental" /></span>
+    };
+
+    /// <summary>한 종류(♯ 또는 ♭)의 구역: 기호가 붙는 순서 띠 + 그 종류의 조 7개 + 고른 조의 설명.</summary>
+    private RenderFragment Section(EAccidental kind, string kindName, IEnumerable<KeySignature> keys) => __builder =>
+    {
+        var order = KeySignature.OrderOf(kind);
+        var filled = Value.Kind == kind ? Value.Count : 0;
+
+        <h3>@kindName (<AccidentalMark Accidental="kind" />)@(kind == EAccidental.Sharp ? "가" : "이") 붙는 순서</h3>
+        <p class="sr-only">@string.Join(", ", order)</p>
+        <ol class="order" aria-hidden="true">
+            @for (var i = 0; i < order.Count; i++)
+            {
+                <li class="@(i < filled ? "on" : null)">
+                    <span class="order-index num">@(i + 1)</span>
+                    <span class="order-letter num">@order[i]</span>
+                </li>
+            }
+        </ol>
+
+        <div class="grid">
+            @foreach (var key in keys)
+            {
+                @Tile(key)
+            }
+        </div>
+
+        @if (filled > 0)
+        {
+            <p class="explain">
+                @TonicName(Value)장조 = 앞에서 <span class="num">@filled</span>개(<span class="num">@string.Join(", ", Value.AlteredLetters)</span>)에 @kindName
+            </p>
+        }
+    };
+
+    private RenderFragment Tile(KeySignature key) => __builder =>
+    {
+        var selected = key == Value;
+        <button type="button" role="radio" aria-checked="@(selected ? "true" : "false")"
+                aria-label="@Describe(key)"
+                class="tile @(key.IsNone ? "none" : null) @(selected ? "selected" : null)" @onclick="() => SelectAsync(key)">
+            <span class="tile-name">@TonicName(key)</span>
+            @if (key.IsNone)
+            {
+                <span class="tile-sub">조표 없음</span>
+            }
+            else
+            {
+                <span class="tile-sub num" aria-hidden="true"><AccidentalMark Accidental="key.Kind" />@(key.Count)개</span>
+            }
+        </button>
+    };
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            module = await JS.InvokeAsync<IJSObjectReference>("import", "./Components/KeySignaturePicker.razor.js");
+            await module.InvokeVoidAsync("init", dialog);
+        }
+    }
+
+    private async Task OpenAsync()
+    {
+        if (module is not null)
+        {
+            await module.InvokeVoidAsync("open", dialog, button);
+        }
+    }
+
+    private async Task CloseAsync()
+    {
+        if (module is not null)
+        {
+            await module.InvokeVoidAsync("close", dialog);
+        }
+    }
+
+    private async Task SelectAsync(KeySignature key)
+    {
+        await CloseAsync();
+        if (key != Value)
+        {
+            await ValueChanged.InvokeAsync(key);
+        }
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        try
+        {
+            if (module is not null)
+            {
+                await module.InvokeVoidAsync("close", dialog);
+                await module.DisposeAsync();
+            }
+        }
+        catch (JSDisconnectedException)
+        {
+        }
+    }
+}

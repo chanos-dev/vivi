@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using Vivi.Core.Music;
 using Vivi.Core.Quiz;
 
@@ -15,6 +16,13 @@ public sealed record AppSettings
 
     /// <summary>운지 퀴즈의 출제 범위.</summary>
     public QuizRange FingeringRange { get; init; } = QuizRange.Default;
+
+    /// <summary>지판 지도에서 고른 조표(<see cref="KeySignature.Fifths"/>). 0이면 조표 없음.</summary>
+    public int FingerboardKeyFifths { get; init; }
+
+    [JsonIgnore]
+    public KeySignature FingerboardKey =>
+        KeySignature.IsValid(FingerboardKeyFifths) ? new KeySignature(FingerboardKeyFifths) : KeySignature.None;
 
     public ConcertPitch ConcertPitch =>
         ConcertPitch.IsValid(A4Hz) ? new ConcertPitch(A4Hz) : ConcertPitch.Default;

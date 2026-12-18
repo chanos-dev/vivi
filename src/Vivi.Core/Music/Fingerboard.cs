@@ -97,6 +97,33 @@ public static class Fingerboard
     }
 
     /// <summary>
+    /// 한 현·한 포지션에서 조표에 맞게 각 손가락이 짚는 자리. 손가락 순서대로 돌려준다.
+    /// </summary>
+    /// <remarks>
+    /// 음 이름은 조표의 표기를 그대로 쓴다(C♯장조의 E♯처럼 드문 표기도 바꾸지 않는다).
+    /// 개방현과 같은 소리가 되는 자리(C♭장조에서 E현 1포지션 1번의 F♭)는 손가락으로 짚지 않으므로 뺀다.
+    /// </remarks>
+    public static IReadOnlyList<FingerPlacement> GetKeyPlacements(
+        EViolinString violinString, Position position, KeySignature key)
+    {
+        var openMidi = violinString.OpenPitch().Midi;
+        var result = new List<FingerPlacement>(FingerCount);
+
+        var fingers = GetFingerPitches(violinString, position);
+        for (var finger = 1; finger <= FingerCount; finger++)
+        {
+            var pitch = fingers[finger - 1].First(key.Contains);
+            if (pitch.Midi > openMidi)
+            {
+                var reach = (EFingerReach)(int)pitch.Accidental;
+                result.Add(new FingerPlacement(violinString, finger, pitch, pitch.Midi - openMidi, reach));
+            }
+        }
+
+        return result;
+    }
+
+    /// <summary>
     /// 넥 그림용: 한 현·한 포지션에서 손가락들이 짚는 자리(기본·낮게·높게). 반음 거리 → 손가락 순으로 정렬된다.
     /// </summary>
     /// <remarks>

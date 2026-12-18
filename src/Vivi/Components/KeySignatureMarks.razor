@@ -1,0 +1,15 @@
+@* 조표 기호: ♯ 또는 ♭을 개수만큼 늘어놓는다. 장식이므로 읽어 주는 이름은 부모가 따로 준다. *@
+@if (!Key.IsNone)
+{
+    <span class="key-marks" aria-hidden="true">
+        @for (var i = 0; i < Key.Count; i++)
+        {
+            <AccidentalMark Accidental="Key.Kind" />
+        }
+    </span>
+}
+
+@code {
+    [Parameter, EditorRequired]
+    public KeySignature Key { get; set; }
+}

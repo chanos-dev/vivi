@@ -1,0 +1,243 @@
+.key-button {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    padding: 0 var(--space-3);
+    font-family: var(--font-heading);
+    white-space: nowrap;
+}
+
+.key-button.set {
+    border-color: var(--color-accent);
+    background: var(--color-accent-soft);
+    color: var(--color-accent-strong);
+}
+
+.major {
+    margin-left: 0.05em;
+}
+
+.chevron {
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+/* 작은 화면: 아래에서 올라오는 시트 */
+.key-dialog {
+    inset: auto 0 0 0;
+    width: 100%;
+    max-width: none;
+    max-height: 85dvh;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    background: var(--color-bg);
+    color: var(--color-text);
+    box-shadow: var(--shadow-float);
+}
+
+.key-dialog::backdrop {
+    background: var(--color-scrim);
+}
+
+.sheet {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    padding: 0 var(--space-4) calc(var(--space-5) + env(safe-area-inset-bottom));
+}
+
+/* 창 안을 넘겨도 제목과 닫기 버튼은 위에 붙어 있다(스크롤하는 것은 dialog). */
+.sheet-head {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-4) 0 var(--space-2);
+    background: var(--color-bg);
+}
+
+h2 {
+    margin: 0;
+    font-size: 1.25rem;
+}
+
+.sheet-note {
+    flex: 1;
+    color: var(--color-text-muted);
+    font-size: 0.85rem;
+}
+
+.close {
+    width: var(--touch-target);
+    min-height: var(--touch-target);
+}
+
+.close svg {
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.4;
+    stroke-linecap: round;
+}
+
+.keys {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+}
+
+h3 {
+    margin: var(--space-2) 0 0;
+    color: var(--color-text-muted);
+    font-family: var(--font-body);
+    font-size: 0.85rem;
+    font-weight: 400;
+}
+
+/* ♯·♭이 붙는 순서 띠: 고른 조표의 개수만큼 앞에서부터 칠한다. */
+.order {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: var(--space-1);
+    margin: 0;
+    padding: var(--space-2) var(--space-1);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+    list-style: none;
+}
+
+.order li {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-1);
+}
+
+.order-index {
+    color: var(--color-text-muted);
+    font-size: 0.7rem;
+    line-height: 1;
+}
+
+.order-letter {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.9rem;
+    height: 1.9rem;
+    border: var(--border-width) solid var(--color-border);
+    border-radius: 50%;
+    font-size: 0.95rem;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.order .on .order-letter {
+    border-color: var(--color-accent);
+    background: var(--color-accent);
+    color: var(--color-surface);
+}
+
+.explain {
+    margin: 0;
+    color: var(--color-accent-strong);
+    font-size: 0.9rem;
+    text-align: center;
+}
+
+/* 좁은 화면에서는 터치 영역(44px)을 지키려고 4칸, 넉넉하면 순서 띠와 줄이 맞는 7칸. */
+.grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-1);
+}
+
+@media (min-width: 380px) {
+    .grid {
+        grid-template-columns: repeat(7, minmax(0, 1fr));
+    }
+}
+
+.tile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-1);
+    min-height: var(--touch-target-lg);
+    padding: var(--space-2) 0;
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+    color: var(--color-text);
+    cursor: pointer;
+}
+
+.tile.none {
+    flex-direction: row;
+    gap: var(--space-3);
+}
+
+.tile.selected {
+    border-color: var(--color-accent);
+    background: var(--color-accent);
+    color: var(--color-surface);
+}
+
+.tile-name {
+    font-size: 1.1rem;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.tile-sub {
+    display: flex;
+    align-items: center;
+    min-height: 1em;
+    color: var(--color-text-muted);
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1;
+}
+
+.tile.none .tile-sub {
+    font-size: 0.9rem;
+}
+
+.tile.selected .tile-sub {
+    color: inherit;
+}
+
+/* 넓은 화면: 버튼 아래에 뜨는 창. 위치는 JS가 --anchor-top / --anchor-right로 넘긴다. 720px = --content-max-width */
+@media (min-width: 720px) {
+    .key-dialog {
+        inset: var(--anchor-top, 20%) var(--anchor-right, auto) auto auto;
+        width: 24rem;
+        max-height: calc(100dvh - var(--anchor-top, 20%) - var(--space-4));
+        border: var(--border-width) solid var(--color-border);
+        border-radius: var(--radius-lg);
+    }
+
+    .key-dialog::backdrop {
+        background: transparent;
+    }
+
+    .sheet {
+        padding-bottom: var(--space-4);
+    }
+
+    h3 {
+        margin-top: 0; /* 낮은 화면(768px)에서도 창 안을 넘기지 않게 */
+    }
+}

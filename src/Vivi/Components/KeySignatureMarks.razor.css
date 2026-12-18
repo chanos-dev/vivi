@@ -1,0 +1,5 @@
+.key-marks {
+    display: inline-flex;
+    align-items: center;
+    white-space: nowrap;
+}

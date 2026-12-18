@@ -3,8 +3,8 @@
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: var(--space-3);
-    margin: var(--space-3) 0 var(--space-4);
+    gap: var(--space-2) var(--space-3);
+    margin: var(--space-3) 0 var(--space-2);
 }
 
 .segmented {
@@ -15,7 +15,9 @@
 .legend {
     display: flex;
     align-items: center;
+    justify-content: flex-end;
     gap: var(--space-2);
+    margin: 0 0 var(--space-3);
     color: var(--color-text-muted);
     font-size: 0.85rem;
 }
@@ -127,11 +129,11 @@
 /* 넓은 화면(태블릿, 가로 모드): 지판 왼쪽, 정보 카드 오른쪽. 720px = --content-max-width */
 @media (min-width: 720px) {
     /* 지판이 한 화면에 들어오도록 높이를 화면에 맞춘다.
-       23rem = 지판 위쪽(제목, 포지션 선택, 도구 줄, 현 이름)과 아래쪽(여백, 탭바)을 합친 높이. */
+       25rem = 지판 위쪽(제목, 포지션 선택, 도구 줄, 범례, 현 이름)과 아래쪽(여백, 탭바)을 합친 높이. */
     .map {
         --neck-height: clamp(
             20rem,
-            calc(100dvh - 23rem - env(safe-area-inset-top) - env(safe-area-inset-bottom)),
+            calc(100dvh - 25rem - env(safe-area-inset-top) - env(safe-area-inset-bottom)),
             520px);
         flex-direction: row;
         align-items: flex-start;

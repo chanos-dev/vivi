@@ -87,12 +87,9 @@
     protected override void OnParametersSet()
     {
         var semitones = Markers.Select(m => (double)m.Semitones).DefaultIfEmpty(0).ToArray();
+        // 가장 낮은 점 바로 위에서 시작한다. 1포지션만 너트(0)까지 닿아 너트가 보인다.
         windowStart = Math.Max(0, semitones.Min() - Margin);
         windowEnd = Math.Min(FingerboardEnd, semitones.Max() + Margin);
-        if (windowStart < 1.5)
-        {
-            windowStart = 0; // 낮은 포지션은 너트부터 보여준다
-        }
     }
 
     /// <summary>너트에서 반음 n만큼 떨어진 위치(현 길이 대비 비율).</summary>

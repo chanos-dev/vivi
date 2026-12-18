@@ -17,6 +17,21 @@ public static class MusicText
             ? $"{StringName(fingering.String)} 개방"
             : $"{StringName(fingering.String)} · {PositionName(fingering.Position!.Value)} · {FingerName(fingering.Finger)}";
 
+    /// <summary>예: "D장조", "B♭장조". 조표가 없으면 "C장조".</summary>
+    public static string KeyName(KeySignature key)
+    {
+        var (letter, accidental) = key.MajorTonic;
+        return $"{letter}{accidental.Symbol()}장조";
+    }
+
+    /// <summary>예: "샤프 2개", "플랫 3개", "조표 없음".</summary>
+    public static string KeyDescription(KeySignature key) => key.Kind switch
+    {
+        EAccidental.Sharp => $"샤프 {key.Count}개",
+        EAccidental.Flat => $"플랫 {key.Count}개",
+        _ => "조표 없음",
+    };
+
     /// <summary>CSS 톤 키: "g", "d", "a", "e".</summary>
     public static string ToneKey(EViolinString violinString) => violinString.ToString().ToLowerInvariant();
 }
