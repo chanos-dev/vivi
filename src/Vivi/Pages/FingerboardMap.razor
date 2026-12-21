@@ -9,6 +9,7 @@
 
 <PositionPicker Value="position" ValueChanged="OnPositionChanged" />
 
+@* 작은 화면: 1줄 표시 방식 + 조표, 2줄 소리 + 범례. 넓은 화면: 소리 버튼이 조표 버튼 옆으로 올라간다. *@
 <div class="toolbar">
     <div class="segmented" role="radiogroup" aria-label="점 표시">
         <button type="button" role="radio" aria-checked="@(showNames ? "false" : "true")"
@@ -16,24 +17,33 @@
         <button type="button" role="radio" aria-checked="@(showNames ? "true" : "false")"
                 class="chip @(showNames ? "selected" : null)" @onclick="() => showNames = true">음 이름</button>
     </div>
-    <KeySignaturePicker Value="key" ValueChanged="OnKeyChangedAsync" />
+    <div class="key">
+        <KeySignaturePicker Value="key" ValueChanged="OnKeyChangedAsync" />
+    </div>
+    <span class="row-break" aria-hidden="true"></span>
+    <button type="button" class="chip sound @(soundOn ? "on" : null)" aria-pressed="@(soundOn ? "true" : "false")"
+            aria-label="자리를 누르면 소리 내기" @onclick="ToggleSoundAsync">
+        <SpeakerIcon Muted="!soundOn" />
+        <span>@(soundOn ? "소리 켬" : "소리 끔")</span>
+    </button>
+    <p class="legend">
+        <span class="legend-dot" aria-hidden="true"></span>
+        @(key.IsNone ? "낮게·높게 짚는 자리" : $"{MusicText.KeyName(key)}에 없는 자리")
+    </p>
 </div>
-<p class="legend">
-    <span class="legend-dot" aria-hidden="true"></span>
-    @(key.IsNone ? "낮게·높게 짚는 자리" : $"{MusicText.KeyName(key)}에 없는 자리")
-</p>
 
 @* 작은 화면: 정보 카드가 화면 아래(탭바 위)에 붙어 있어 누른 자리를 스크롤 없이 확인한다.
    넓은 화면(720px 이상): 지판 왼쪽, 정보 카드 오른쪽 2단. *@
 <div class="map" @ref="map">
-    <ViolinNeck Markers="markers" ShowNames="showNames" Selected="selected" SelectedChanged="OnMarkerSelected" />
+    <ViolinNeck Markers="markers" ShowNames="showNames" Selected="selected" SelectedChanged="OnMarkerSelected"
+                SelectedOpen="selectedOpen" OpenSelected="OnOpenSelected" />
 
     <section class="detail @(selected is { Entries.Count: > 1 } ? "multi" : null)" aria-live="polite" aria-label="누른 자리 정보">
         @if (selected is { } marker && selectedEntry is { } entry)
         {
             @* 작은 화면: 한 가지 이름만 보여 주고, 같은 자리의 다른 이름은 칩으로 고른다. *@
             <div class="single">
-                @EntryHead(entry)
+                @EntryHead(entry, true)
 
                 @if (marker.Entries.Count > 1)
                 {
@@ -54,16 +64,21 @@
             @if (marker.Entries.Count > 1)
             {
                 <ul class="stack">
+                    @* 같은 자리의 이름들은 같은 소리이므로 듣기 버튼은 첫 줄에만 둔다. *@
                     @foreach (var option in marker.Entries)
                     {
-                        <li>@EntryHead(option)</li>
+                        <li>@EntryHead(option, option == marker.Lead)</li>
                     }
                 </ul>
             }
         }
+        else if (selectedOpen is { } open)
+        {
+            @Head(open.OpenPitch(), open, MusicText.FingeringText(Fingering.Open(open)), true)
+        }
         else
         {
-            <p class="hint">손가락 자리를 누르면 음 이름과 주파수를 보여드려요.</p>
+            <p class="hint">손가락 자리나 현 이름을 누르면 음 이름과 주파수를 보여드려요.</p>
         }
     </section>
 </div>
@@ -73,8 +88,10 @@
     private IReadOnlyList<NeckMarker> markers = [];
     private bool showNames;
     private KeySignature key;
+    private bool soundOn;
     private NeckMarker? selected;
     private FingerPlacement? selectedEntry;
+    private EViolinString? selectedOpen;
     private ElementReference map;
     private IJSObjectReference? module;
     private bool revealPending;
@@ -82,6 +99,7 @@
     protected override void OnInitialized()
     {
         key = SettingsService.Current.FingerboardKey;
+        soundOn = SettingsService.Current.FingerboardSound;
         markers = NeckMarker.Build(position, key);
     }
 
@@ -91,6 +109,7 @@
         markers = NeckMarker.Build(position, key);
         selected = null;
         selectedEntry = null;
+        selectedOpen = null;
         await SettingsService.UpdateAsync(s => s with { FingerboardKeyFifths = value.Fifths });
     }
 
@@ -102,17 +121,68 @@
         // 포지션을 바꾸면 고른 자리를 지우고 안내 문구로 돌아간다.
         selected = null;
         selectedEntry = null;
+        selectedOpen = null;
     }
 
-    private void OnMarkerSelected(NeckMarker marker)
+    private async Task OnMarkerSelected(NeckMarker marker)
     {
         selected = marker;
         selectedEntry = marker.Lead;
+        selectedOpen = null;
         revealPending = true;
+
+        if (soundOn)
+        {
+            await PlayAsync(marker.Lead.Pitch);
+        }
+    }
+
+    private async Task OnOpenSelected(EViolinString violinString)
+    {
+        selected = null;
+        selectedEntry = null;
+        selectedOpen = violinString;
+
+        if (soundOn)
+        {
+            await PlayAsync(violinString.OpenPitch());
+        }
+    }
+
+    private async Task ToggleSoundAsync()
+    {
+        soundOn = !soundOn;
+        if (module is not null)
+        {
+            await module.InvokeVoidAsync("setSoundEnabled", soundOn);
+        }
+
+        await SettingsService.UpdateAsync(s => s with { FingerboardSound = soundOn });
+    }
+
+    /// <summary>그 자리의 음을 합성음으로 한 번 울린다. 높이는 기준음 설정을 따른다.</summary>
+    private async Task PlayAsync(Pitch pitch)
+    {
+        var js = await GetModuleAsync();
+        await js.InvokeVoidAsync("playTone", SettingsService.Current.ConcertPitch.FrequencyOf(pitch));
+    }
+
+    /// <summary>모듈을 처음 쓸 때 불러온다. 첫 렌더링에서 실패했더라도 다음에 다시 시도한다.</summary>
+    private async Task<IJSObjectReference> GetModuleAsync()
+    {
+        if (module is null)
+        {
+            module = await JS.InvokeAsync<IJSObjectReference>("import", "./Pages/FingerboardMap.razor.js");
+            await module.InvokeVoidAsync("initSound", soundOn);
+        }
+
+        return module;
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
+        // 소리는 사용자 입력 안에서 시작해야 하므로 모듈을 미리 불러 둔다.
+        var js = await GetModuleAsync();
         if (!revealPending)
         {
             return;
@@ -120,8 +190,7 @@
 
         // 고른 자리가 아래에 붙은 정보 카드에 가려지면 지판을 그만큼 올린다.
         revealPending = false;
-        module ??= await JS.InvokeAsync<IJSObjectReference>("import", "./Pages/FingerboardMap.razor.js");
-        await module.InvokeVoidAsync("revealSelected", map);
+        await js.InvokeVoidAsync("revealSelected", map);
     }
 
     public async ValueTask DisposeAsync()
@@ -130,6 +199,7 @@
         {
             if (module is not null)
             {
+                await module.InvokeVoidAsync("disposeSound");
                 await module.DisposeAsync();
             }
         }
@@ -138,15 +208,29 @@
         }
     }
 
-    private RenderFragment EntryHead(FingerPlacement entry) => __builder =>
+    private RenderFragment EntryHead(FingerPlacement entry, bool withPlay) => Head(
+        entry.Pitch,
+        entry.String,
+        MusicText.FingeringText(new Fingering(entry.String, position, entry.Finger)) + VariantSuffix(entry),
+        withPlay);
+
+    /// <summary>정보 카드의 한 줄: 음 이름, 현 색 배지(운지 문구), 주파수, 듣기 버튼.</summary>
+    private RenderFragment Head(Pitch pitch, EViolinString violinString, string text, bool withPlay) => __builder =>
     {
         var concertPitch = SettingsService.Current.ConcertPitch;
         <div class="detail-head">
-            <span class="detail-pitch"><PitchLabel Pitch="entry.Pitch" /></span>
+            <span class="detail-pitch"><PitchLabel Pitch="pitch" /></span>
             <div class="detail-meta">
-                <span class="badge @MusicText.ToneKey(entry.String)">@MusicText.FingeringText(new Fingering(entry.String, position, entry.Finger))@VariantSuffix(entry)</span>
-                <span class="hz num">@concertPitch.FrequencyOf(entry.Pitch).ToString("0.0") Hz <small>(A4 = @concertPitch.A4Hz.ToString("0.#") Hz)</small></span>
+                <span class="badge @MusicText.ToneKey(violinString)">@text</span>
+                <span class="hz num">@concertPitch.FrequencyOf(pitch).ToString("0.0") Hz <small>(A4 = @concertPitch.A4Hz.ToString("0.#") Hz)</small></span>
             </div>
+            @if (withPlay)
+            {
+                <button type="button" class="btn btn-primary btn-icon play" aria-label="@(soundOn ? "다시 듣기" : "듣기")"
+                        @onclick="() => PlayAsync(pitch)">
+                    <SpeakerIcon />
+                </button>
+            }
         </div>
     };
 

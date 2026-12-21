@@ -21,11 +21,30 @@
     justify-content: center;
     width: 30px;
     height: 30px;
+    padding: 0;
+    border: 0;
     border-radius: 50%;
     font-family: var(--font-latin);
     font-size: 1rem;
     font-weight: 700;
+    line-height: 1;
     transform: translateX(-50%);
+    cursor: pointer;
+}
+
+/* 누르는 영역을 넓힌다. 현 사이가 좁아 옆으로는 이웃과 겹치지 않는 만큼만, 위아래로는 터치 영역(44px)까지. */
+.string-head::before {
+    content: "";
+    position: absolute;
+    inset: -8px -2px -6px;
+}
+
+.string-head:active {
+    transform: translateX(-50%) scale(0.9);
+}
+
+.string-head.selected {
+    box-shadow: 0 0 0 2px var(--color-bg), 0 0 0 4px var(--color-text);
 }
 
 .neck {

@@ -54,6 +54,10 @@ tests/Vivi.Core.Tests/  Vivi.Core 단위 테스트 (xUnit)
   - 손 모양의 양 끝 자리는 이웃 글자로도 쓴다(모든 포지션): 낮은 1번 자리는 한 글자 아래의 ♯(G현 1포지션: A♭ = G♯), 높은 4번 자리는 한 글자 위의 ♭(G현 1포지션: D♯ = E♭). `GetFingerings`와 `GetPlacements`(지판 지도, 퀴즈 출제)가 같은 규칙을 쓴다.
   - 개방현은 `Finger` 0, `Position` null이다.
   - 운지 퀴즈는 `GetFingerings`가 돌려주는 어느 운지든 정답이다.
+- **자리 소리(지판 지도):** 점을 누르면 그 음을 합성음으로 한 번 울리고(`FingerboardMap.razor.js`의 `playTone`), 정보 카드의 듣기 버튼으로 다시 듣는다.
+  - 높이는 `ConcertPitch.FrequencyOf`. 배음을 섞은 파형을 쓴다(사인파는 작은 스피커에서 G현의 낮은 음이 안 들린다).
+  - 지판 위의 현 이름(G D A E)을 누르면 개방현을 고른다(`ViolinNeck`의 `SelectedOpen` / `OpenSelected`). 카드에는 "G현 개방"으로 적는다.
+  - "소리 켬/끔"(`AppSettings.FingerboardSound`)은 점을 누를 때의 소리만 끈다. 듣기 버튼은 꺼져 있어도 소리를 낸다.
 - **조표(`KeySignature`):** `Fifths`가 양수면 ♯ 개수, 음수면 ♭ 개수(−7~7), 0이면 조표 없음. 화면에는 장조 이름으로 적는다(`MusicText.KeyName`).
   - `Fingerboard.GetKeyPlacements`가 조표에 맞는 손가락 자리를 준다. 음 이름은 조표의 표기 그대로다(C♯장조의 E♯도 바꾸지 않는다).
   - 지판 지도는 조표를 고르면 그 조의 음을 채운 점(손가락 번호)으로, 나머지를 빈 점으로 그린다(`NeckMarker.Build(position, key)`). 고른 조표는 `AppSettings.FingerboardKeyFifths`에 저장한다.

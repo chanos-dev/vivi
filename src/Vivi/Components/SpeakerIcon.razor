@@ -1,0 +1,10 @@
+@* 스피커 아이콘. Muted면 소리 물결 대신 ×를 그린다. *@
+<svg class="speaker-icon" viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M3.5 9.5v5H7l4.5 3.5V6L7 9.5z" />
+    <path d="@(Muted ? "M16 9.5l5 5M21 9.5l-5 5" : "M15.5 9.5a3.5 3.5 0 0 1 0 5M18.2 7a7 7 0 0 1 0 10")" />
+</svg>
+
+@code {
+    [Parameter]
+    public bool Muted { get; set; }
+}

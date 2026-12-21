@@ -4,7 +4,7 @@
     align-items: center;
     justify-content: space-between;
     gap: var(--space-2) var(--space-3);
-    margin: var(--space-3) 0 var(--space-2);
+    margin: var(--space-3) 0;
 }
 
 .segmented {
@@ -12,12 +12,33 @@
     gap: var(--space-2);
 }
 
+/* 줄을 나눈다: 소리 버튼과 범례는 둘째 줄. */
+.row-break {
+    flex: 0 0 100%;
+    height: 0;
+}
+
+.sound {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    padding: 0 var(--space-3);
+    color: var(--color-text-muted);
+    white-space: nowrap;
+}
+
+.sound.on {
+    border-color: var(--color-accent);
+    background: var(--color-accent-soft);
+    color: var(--color-accent-strong);
+}
+
 .legend {
     display: flex;
     align-items: center;
     justify-content: flex-end;
     gap: var(--space-2);
-    margin: 0 0 var(--space-3);
+    margin: 0;
     color: var(--color-text-muted);
     font-size: 0.85rem;
 }
@@ -75,6 +96,14 @@
     min-width: 0;
 }
 
+.play {
+    flex: none;
+    width: var(--touch-target);
+    min-height: var(--touch-target);
+    border-radius: 50%;
+    font-size: 1.1rem;
+}
+
 .badge {
     padding: var(--space-1) var(--space-3);
     border-radius: var(--radius-lg);
@@ -126,6 +155,34 @@
     border-top: var(--border-width) solid var(--color-border);
 }
 
+/* 가장 좁은 화면(320px): 듣기 버튼이 배지와 겹치지 않게 카드 안을 조금씩 줄인다. */
+@media (max-width: 379px) {
+    .detail {
+        padding-inline: var(--space-3);
+    }
+
+    .detail-head {
+        gap: var(--space-2);
+    }
+
+    .detail-pitch {
+        font-size: 2rem;
+    }
+
+    .badge {
+        padding: var(--space-1) var(--space-2);
+        font-size: 0.8rem;
+    }
+
+    .hz {
+        font-size: 0.95rem;
+    }
+
+    .hz small {
+        font-size: 0.7rem;
+    }
+}
+
 /* 넓은 화면(태블릿, 가로 모드): 지판 왼쪽, 정보 카드 오른쪽. 720px = --content-max-width */
 @media (min-width: 720px) {
     /* 지판이 한 화면에 들어오도록 높이를 화면에 맞춘다.
@@ -138,6 +195,25 @@
         flex-direction: row;
         align-items: flex-start;
         gap: var(--space-5);
+    }
+
+    /* 소리 버튼을 조표 버튼 옆으로 올리고 범례만 둘째 줄에 둔다. */
+    .row-break {
+        display: none;
+    }
+
+    .sound {
+        order: 1;
+        margin-left: auto;
+    }
+
+    .key {
+        order: 2;
+    }
+
+    .legend {
+        order: 3;
+        flex: 0 0 100%;
     }
 
     .map ::deep .neck-area {
@@ -154,13 +230,14 @@
         box-shadow: none;
     }
 
-    .detail-pitch {
-        font-size: 2.5rem; /* 3rem이면 가장 긴 운지 문구("A현 · 4포지션 · 3번 (낮게)")가 한 줄에 안 들어간다 */
+    /* 카드 폭이 고정(약 19rem)이라, 가장 긴 운지 문구("A현 · 4포지션 · 3번 (낮게)")와 듣기 버튼이 한 줄에 들어가는 크기로 맞춘다. */
+    .detail-head {
+        gap: var(--space-2);
     }
 
     .badge {
         padding: var(--space-1) var(--space-2);
-        font-size: 0.9rem;
+        font-size: 0.85rem;
     }
 
     /* 같은 자리의 이름이 여럿이면 고르는 칩 대신 모두 쌓아서 보여 준다. */

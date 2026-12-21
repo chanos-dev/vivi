@@ -20,6 +20,9 @@ public sealed record AppSettings
     /// <summary>지판 지도에서 고른 조표(<see cref="KeySignature.Fifths"/>). 0이면 조표 없음.</summary>
     public int FingerboardKeyFifths { get; init; }
 
+    /// <summary>지판 지도에서 자리를 누르면 그 음을 소리로 들려줄지.</summary>
+    public bool FingerboardSound { get; init; } = true;
+
     [JsonIgnore]
     public KeySignature FingerboardKey =>
         KeySignature.IsValid(FingerboardKeyFifths) ? new KeySignature(FingerboardKeyFifths) : KeySignature.None;

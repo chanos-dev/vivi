@@ -2,10 +2,17 @@
 
 <div class="neck-area">
     <div class="neck-column">
-        <div class="string-heads" aria-hidden="true">
+        @* 현 이름: 누르면 그 현의 개방현을 고른다. *@
+        <div class="string-heads">
             @foreach (var violinString in EViolinStringExtensions.All)
             {
-                <span class="string-head @MusicText.ToneKey(violinString)" style="left: @Pct(StringX(violinString, windowStart))">@violinString</span>
+                var v = violinString;
+                var isOpenSelected = SelectedOpen == v;
+                <button type="button" class="string-head @MusicText.ToneKey(v) @(isOpenSelected ? "selected" : null)"
+                        style="left: @Pct(StringX(v, windowStart))"
+                        aria-pressed="@(isOpenSelected ? "true" : "false")"
+                        aria-label="@MusicText.StringName(v) 개방현 @v.OpenPitch()"
+                        @onclick="() => OpenSelected.InvokeAsync(v)">@v</button>
             }
         </div>
 
@@ -83,6 +90,13 @@
 
     [Parameter]
     public EventCallback<NeckMarker> SelectedChanged { get; set; }
+
+    /// <summary>고른 개방현. 현 이름에 테를 두른다.</summary>
+    [Parameter]
+    public EViolinString? SelectedOpen { get; set; }
+
+    [Parameter]
+    public EventCallback<EViolinString> OpenSelected { get; set; }
 
     protected override void OnParametersSet()
     {
