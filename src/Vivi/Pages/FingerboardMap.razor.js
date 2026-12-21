@@ -42,6 +42,9 @@ let soundEnabled = false;
 
 function ensureContext() {
     if (!context) {
+        // iOS에서 Web Audio는 기본적으로 벨소리(무음 스위치)를 따른다. 'playback'으로 바꾸면 음악 앱처럼 무음 모드에서도 소리가 난다.
+        // 지원하지 않는 브라우저에는 navigator.audioSession이 없다.
+        if (navigator.audioSession) navigator.audioSession.type = 'playback';
         context = new (window.AudioContext || window.webkitAudioContext)();
         wave = context.createPeriodicWave(new Float32Array(partials.length), new Float32Array(partials));
     }

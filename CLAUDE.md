@@ -136,6 +136,7 @@ tests/Vivi.Core.Tests/  Vivi.Core 단위 테스트 (xUnit)
 ## PWA / 브라우저 주의점
 
 - AudioContext와 마이크는 반드시 사용자 입력(탭·클릭) 이벤트 안에서 시작한다(브라우저 자동재생 정책).
+- iOS에서 Web Audio 소리는 무음 스위치를 켜면 나지 않는다. 소리를 내기 전에 `navigator.audioSession.type = 'playback'`으로 바꾼다(`FingerboardMap.razor.js`). 메트로놈 등 소리를 내는 기능에 똑같이 적용한다.
 - 마이크는 HTTPS(또는 localhost)에서만 동작한다. 실제 기기 테스트는 GitHub Pages 배포본으로 한다.
 - 서비스 워커가 자산을 캐시하므로 배포 후 앱을 완전히 닫았다 열어야 새 버전이 반영된다.
 - **로딩 화면:** `index.html`의 `.vivi-loader`(시안 D, 통통 튀는 워드마크)다.
