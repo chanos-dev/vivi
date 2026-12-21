@@ -1,0 +1,10 @@
+.infinity-icon {
+    flex: none;
+    width: 1.5em;
+    height: 0.86em;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}

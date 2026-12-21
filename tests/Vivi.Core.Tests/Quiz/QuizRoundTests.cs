@@ -79,4 +79,58 @@ public class QuizRoundTests
     {
         Assert.Throws<ArgumentOutOfRangeException>(() => new QuizRound([]));
     }
+
+    [Fact]
+    public void Endless_KeepsGoingUntilFinished()
+    {
+        var round = QuizRound.Endless(ThreeNotes, new Random(3));
+        Assert.True(round.IsEndless);
+        Assert.Null(round.Length);
+
+        var asked = new List<Pitch>();
+        for (var i = 0; i < 50; i++)
+        {
+            Assert.False(round.IsFinished);
+            asked.Add(round.Current);
+            round.Record(isCorrect: i % 5 != 0);
+        }
+
+        // 같은 음이 연달아 나오지 않고, 세 문제마다 모든 음이 한 번씩 나온다.
+        for (var i = 1; i < asked.Count; i++)
+        {
+            Assert.NotEqual(asked[i - 1], asked[i]);
+        }
+
+        Assert.Equal(ThreeNotes.Order(), asked.Take(3).Order());
+
+        round.Finish();
+        Assert.True(round.IsFinished);
+        Assert.Equal(50, round.Answers.Count);
+        Assert.Equal(40, round.CorrectCount);
+        Assert.Equal(2, round.Stars); // 80%
+        Assert.Throws<InvalidOperationException>(() => round.Record(true));
+    }
+
+    [Fact]
+    public void Endless_FinishedWithoutAnswers_HasNoStars()
+    {
+        var round = QuizRound.Endless(ThreeNotes);
+        round.Finish();
+
+        Assert.True(round.IsFinished);
+        Assert.Empty(round.Answers);
+        Assert.Equal(0, round.Stars);
+    }
+
+    [Fact]
+    public void FixedLength_IsNotEndless()
+    {
+        var round = new QuizRound(ThreeNotes, length: 2);
+        Assert.False(round.IsEndless);
+        Assert.Equal(2, round.Length);
+        round.Record(true);
+        Assert.False(round.IsFinished);
+        round.Record(true);
+        Assert.True(round.IsFinished);
+    }
 }

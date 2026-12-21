@@ -71,8 +71,10 @@ tests/Vivi.Core.Tests/  Vivi.Core 단위 테스트 (xUnit)
 - `QuizRange`: 현 + 포지션 범위 + 임시표 포함. `BuildPool()`이 출제할 음을 만든다(1포지션을 포함하면 개방현 포함, 범위 안 운지가 없는 표기는 제외).
   설정(`AppSettings.NoteReadingRange`, `FingeringRange`)에 저장되므로 쓰기 전에 `Normalize()`.
 - `QuizRound`: 한 판 10문제. 섞어서 한 바퀴씩 뽑고 같은 음이 연달아 나오지 않는다. 정답 수, 연속 정답, 별(90/70/50%)을 센다.
+  - 무한 모드(`QuizRound.Endless`)는 `Finish()`를 부를 때까지 계속 낸다(`Length`가 null). 결과와 별은 답한 문제 수(`Answers.Count`)가 기준이다.
+  - 모드는 `<QuizModePicker />`로 고르고 `AppSettings.QuizEndless`에 저장한다(두 퀴즈 공용).
 - `QuizJudge`: 음 읽기는 글자 + 임시표가 표기와 같아야 정답(옥타브 무시). 운지는 `Fingerboard.CanPlay`.
-- 화면 공용 부품: `QuizRangeEditor`, `QuizProgress`, `QuizResult`, `FeedbackIcon`, `StarIcon`. 공용 스타일은 `app.css`의 `.quiz-*`.
+- 화면 공용 부품: `QuizRangeEditor`, `QuizModePicker`, `QuizProgress`, `QuizResult`, `FeedbackIcon`, `StarIcon`. 공용 스타일은 `app.css`의 `.quiz-*`.
 - 답 상태는 `EAnswerState`(Unanswered/Correct/Wrong). 정답·오답은 색과 함께 아이콘과 문구로도 알린다.
 
 ## 디자인 / 스타일 컨벤션

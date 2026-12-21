@@ -1,0 +1,25 @@
+@* 퀴즈 문제 수: 정해진 한 판(10문제) 또는 무한 모드(그만할 때까지 계속). *@
+<section class="mode" aria-label="문제 수">
+    <h2>문제 수</h2>
+    <div class="choices" role="radiogroup" aria-label="문제 수">
+        <button type="button" role="radio" aria-checked="@(Endless ? "false" : "true")"
+                class="chip @(Endless ? null : "selected")" @onclick="() => SetAsync(false)">
+            <span class="num">@QuizRound.DefaultLength</span>문제
+        </button>
+        <button type="button" role="radio" aria-checked="@(Endless ? "true" : "false")"
+                class="chip @(Endless ? "selected" : null)" @onclick="() => SetAsync(true)">
+            <InfinityIcon />무한
+        </button>
+    </div>
+    <p class="hint">@(Endless ? "끝내기를 누를 때까지 계속 나와요." : "한 판을 풀면 별로 결과를 알려드려요.")</p>
+</section>
+
+@code {
+    [Parameter, EditorRequired]
+    public bool Endless { get; set; }
+
+    [Parameter]
+    public EventCallback<bool> EndlessChanged { get; set; }
+
+    private Task SetAsync(bool value) => value == Endless ? Task.CompletedTask : EndlessChanged.InvokeAsync(value);
+}

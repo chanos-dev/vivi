@@ -17,6 +17,9 @@ public sealed record AppSettings
     /// <summary>운지 퀴즈의 출제 범위.</summary>
     public QuizRange FingeringRange { get; init; } = QuizRange.Default;
 
+    /// <summary>퀴즈를 무한 모드(그만할 때까지 계속)로 할지. 음 읽기와 운지 퀴즈가 함께 쓴다.</summary>
+    public bool QuizEndless { get; init; }
+
     /// <summary>지판 지도에서 고른 조표(<see cref="KeySignature.Fifths"/>). 0이면 조표 없음.</summary>
     public int FingerboardKeyFifths { get; init; }
 

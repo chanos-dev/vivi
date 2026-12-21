@@ -9,8 +9,9 @@
 @if (round is null)
 {
     <QuizRangeEditor Value="range" ValueChanged="OnRangeChangedAsync" />
+    <QuizModePicker Endless="endless" EndlessChanged="OnEndlessChangedAsync" />
     <button type="button" class="btn btn-primary quiz-start" disabled="@(pool.Count == 0)" @onclick="Start">
-        @(QuizRound.DefaultLength)문제 시작
+        @(endless ? "무한 모드 시작" : $"{QuizRound.DefaultLength}문제 시작")
     </button>
 }
 else if (round.IsFinished)
@@ -21,7 +22,7 @@ else
 {
     var target = round.Current;
 
-    <QuizProgress Index="round.Index" Total="round.Questions.Count" Streak="round.Streak" />
+    <QuizProgress Index="round.Index" Total="round.Length" Correct="round.CorrectCount" Streak="round.Streak" />
 
     <div class="quiz-staff">
         <Staff Pitch="target" MinStep="minStep" MaxStep="maxStep" State="state"
@@ -74,7 +75,14 @@ else
         {
             <button type="button" class="btn btn-primary" @onclick="Next">다음</button>
         }
-        <button type="button" class="btn quiz-quit" @onclick="BackToSetup">그만하기</button>
+        @if (round.IsEndless)
+        {
+            <button type="button" class="btn" @onclick="Finish">끝내고 결과 보기</button>
+        }
+        else
+        {
+            <button type="button" class="btn quiz-quit" @onclick="BackToSetup">그만하기</button>
+        }
     </div>
 }
 
@@ -87,12 +95,17 @@ else
     private int minStep;
     private int maxStep;
     private QuizRound? round;
+    private bool endless;
     private EAnswerState state;
     private EAccidental accidentalChoice = EAccidental.Natural;
     private ENoteLetter? chosenLetter;
     private CancellationTokenSource? advance;
 
-    protected override void OnInitialized() => ApplyRange(SettingsService.Current.NoteReadingRange.Normalize());
+    protected override void OnInitialized()
+    {
+        endless = SettingsService.Current.QuizEndless;
+        ApplyRange(SettingsService.Current.NoteReadingRange.Normalize());
+    }
 
     private async Task OnRangeChangedAsync(QuizRange value)
     {
@@ -108,9 +121,38 @@ else
         maxStep = pool.Count > 0 ? pool.Max(TrebleStaff.StepOf) : TrebleStaff.TopLineStep;
     }
 
+    private async Task OnEndlessChangedAsync(bool value)
+    {
+        endless = value;
+        await SettingsService.UpdateAsync(s => s with { QuizEndless = value });
+    }
+
+    /// <summary>무한 모드를 끝내고 결과를 보여 준다. 답한 문제까지만 세고, 하나도 안 풀었으면 처음 화면으로 돌아간다.</summary>
+    private void Finish()
+    {
+        CancelAdvance();
+        if (round is null || round.IsFinished)
+        {
+            return;
+        }
+
+        if (state != EAnswerState.Unanswered)
+        {
+            round.Record(state == EAnswerState.Correct);
+        }
+
+        if (round.Answers.Count == 0)
+        {
+            round = null;
+            return;
+        }
+
+        round.Finish();
+    }
+
     private void Start()
     {
-        round = new QuizRound(pool);
+        round = endless ? QuizRound.Endless(pool) : new QuizRound(pool);
         ResetQuestion();
     }
 

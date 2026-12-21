@@ -11,14 +11,14 @@
 
     <p class="score">
         <span class="num big">@Round.CorrectCount</span>
-        <span class="num total">/ @Round.Questions.Count</span>
+        <span class="num total">/ @Round.Answers.Count</span>
         <span>정답</span>
     </p>
 
     <dl class="stats">
         <div>
             <dt>정답률</dt>
-            <dd class="num">@(Round.CorrectCount * 100 / Round.Questions.Count)%</dd>
+            <dd class="num">@(Round.CorrectCount * 100 / Math.Max(Round.Answers.Count, 1))%</dd>
         </div>
         <div>
             <dt>최고 연속</dt>
