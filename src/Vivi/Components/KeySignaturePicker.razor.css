@@ -3,14 +3,14 @@
     align-items: center;
     gap: var(--space-1);
     padding: 0 var(--space-3);
-    font-family: var(--font-heading);
+    border-color: transparent;
+    background: var(--color-fill);
+    font-weight: 700;
     white-space: nowrap;
 }
 
-.key-button.set {
-    border-color: var(--color-accent);
-    background: var(--color-accent-soft);
-    color: var(--color-accent-strong);
+.chevron {
+    color: var(--color-text-hint);
 }
 
 .major {
@@ -22,7 +22,7 @@
     height: 16px;
     fill: none;
     stroke: currentColor;
-    stroke-width: 2.4;
+    stroke-width: 2;
     stroke-linecap: round;
     stroke-linejoin: round;
 }
@@ -37,7 +37,7 @@
     padding: 0;
     border: 0;
     border-radius: var(--radius-lg) var(--radius-lg) 0 0;
-    background: var(--color-bg);
+    background: var(--color-surface);
     color: var(--color-text);
     box-shadow: var(--shadow-float);
 }
@@ -62,7 +62,7 @@
     align-items: center;
     gap: var(--space-3);
     padding: var(--space-4) 0 var(--space-2);
-    background: var(--color-bg);
+    background: var(--color-surface);
 }
 
 h2 {
@@ -79,6 +79,8 @@ h2 {
 .close {
     width: var(--touch-target);
     min-height: var(--touch-target);
+    background: none;
+    color: var(--color-text-muted);
 }
 
 .close svg {
@@ -86,7 +88,7 @@ h2 {
     height: 20px;
     fill: none;
     stroke: currentColor;
-    stroke-width: 2.4;
+    stroke-width: 2;
     stroke-linecap: round;
 }
 
@@ -99,9 +101,8 @@ h2 {
 h3 {
     margin: var(--space-2) 0 0;
     color: var(--color-text-muted);
-    font-family: var(--font-body);
-    font-size: 0.85rem;
-    font-weight: 400;
+    font-size: 0.8125rem;
+    font-weight: 700;
 }
 
 /* ♯·♭이 붙는 순서 띠: 고른 조표의 개수만큼 앞에서부터 칠한다. */
@@ -110,16 +111,13 @@ h3 {
     grid-template-columns: repeat(7, minmax(0, 1fr));
     gap: var(--space-1);
     margin: 0;
-    padding: var(--space-2) var(--space-1);
-    border: var(--border-width) solid var(--color-border);
-    border-radius: var(--radius-md);
-    background: var(--color-surface);
+    padding: 0;
     list-style: none;
 }
 
 .order li {
     display: flex;
-    flex-direction: column;
+    flex-direction: column-reverse;
     align-items: center;
     gap: var(--space-1);
 }
@@ -134,26 +132,25 @@ h3 {
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 1.9rem;
-    height: 1.9rem;
-    border: var(--border-width) solid var(--color-border);
-    border-radius: 50%;
+    width: 2rem;
+    height: 2rem;
+    border-radius: var(--radius-sm);
+    background: var(--color-fill);
+    color: var(--color-text-hint);
     font-size: 0.95rem;
     font-weight: 700;
     line-height: 1;
 }
 
 .order .on .order-letter {
-    border-color: var(--color-accent);
-    background: var(--color-accent);
-    color: var(--color-surface);
+    background: var(--color-ink);
+    color: var(--color-on-ink);
 }
 
 .explain {
     margin: 0;
-    color: var(--color-accent-strong);
-    font-size: 0.9rem;
-    text-align: center;
+    color: var(--color-text-muted);
+    font-size: 0.8125rem;
 }
 
 /* 좁은 화면에서는 터치 영역(44px)을 지키려고 4칸, 넉넉하면 순서 띠와 줄이 맞는 7칸. */
@@ -178,7 +175,7 @@ h3 {
     min-height: var(--touch-target-lg);
     padding: var(--space-2) 0;
     border: var(--border-width) solid var(--color-border);
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-sm);
     background: var(--color-surface);
     color: var(--color-text);
     cursor: pointer;
@@ -191,8 +188,8 @@ h3 {
 
 .tile.selected {
     border-color: var(--color-accent);
-    background: var(--color-accent);
-    color: var(--color-surface);
+    background: var(--color-accent-soft);
+    color: var(--color-accent);
 }
 
 .tile-name {
@@ -225,7 +222,6 @@ h3 {
         inset: var(--anchor-top, 20%) var(--anchor-right, auto) auto auto;
         width: 24rem;
         max-height: calc(100dvh - var(--anchor-top, 20%) - var(--space-4));
-        border: var(--border-width) solid var(--color-border);
         border-radius: var(--radius-lg);
     }
 

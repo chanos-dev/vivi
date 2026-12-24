@@ -1,7 +1,12 @@
-@* 브랜드 워드마크: Fredoka "vivi", 글자마다 G·D·A·E 현의 색 *@
-<span class="wordmark" style="font-size: @(Size)px"><span class="g">v</span><span class="d">i</span><span class="a">v</span><span class="e">i</span></span>
+@* 브랜드 워드마크: 굵은 선으로 그린 소문자 vivi. i의 점만 강조색이다. 글꼴 없이 그린다. *@
+<svg class="wordmark" style="height: @(Size)px" viewBox="0 0 346 176" role="img" aria-label="vivi">
+    <path d="M24 62l43 100 43-100M152 62v100M194 62l43 100 43-100M322 62v100" />
+    <circle cx="152" cy="20" r="15" />
+    <circle cx="322" cy="20" r="15" />
+</svg>
 
 @code {
+    /// <summary>워드마크의 높이(px).</summary>
     [Parameter]
     public int Size { get; set; } = 28;
 }

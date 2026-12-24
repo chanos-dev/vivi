@@ -3,7 +3,7 @@
 
 <PageTitle>운지 퀴즈 · Vivi</PageTitle>
 
-<PageHeader Title="운지 퀴즈" Subtitle="현 · 포지션 · 손가락 번호 맞히기" />
+<PageHeader Back Title="운지 퀴즈" Subtitle="현 · 포지션 · 손가락 번호 맞히기" />
 
 @if (round is null)
 {
@@ -52,7 +52,8 @@ else
             <ul>
                 @foreach (var fingering in solutions)
                 {
-                    <li class="solution tone-@MusicText.ToneKey(fingering.String) @(fingering == submitted ? "mine" : null)">
+                    <li class="solution @(fingering == submitted ? "mine" : null)">
+                        <span class="dot string-dot-@MusicText.ToneKey(fingering.String)" aria-hidden="true"></span>
                         @MusicText.FingeringText(fingering)
                         @if (fingering == submitted)
                         {
@@ -80,6 +81,7 @@ else
                             aria-label="@MusicText.StringName(s)"
                             class="string @MusicText.ToneKey(s) @(selected ? "selected" : null)"
                             @onclick="() => chosenString = s">
+                        <span class="dot string-dot-@MusicText.ToneKey(s)" aria-hidden="true"></span>
                         <span class="num">@s</span>
                     </button>
                 }

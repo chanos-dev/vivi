@@ -2,7 +2,9 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    margin-bottom: var(--space-5);
+    min-height: var(--touch-target);
+    margin-bottom: var(--space-4);
+    padding: 0 var(--space-1);
 }
 
 .home-header h1 {
@@ -10,27 +12,30 @@
     outline: none;
 }
 
-.pitch-badge {
-    padding: var(--space-1) var(--space-3);
-    border-radius: var(--radius-pill);
-    background: var(--color-accent-soft);
-    color: var(--color-accent-strong);
-    font-size: 0.8rem;
+.pitch {
+    color: var(--color-text-muted);
+    font-size: 0.8125rem;
     font-weight: 600;
 }
 
-.feature-group {
-    margin-bottom: var(--space-6);
-}
-
-h2 {
-    margin: 0 0 var(--space-3);
-    color: var(--color-text-muted);
-    font-size: 1rem;
-}
-
-.feature-grid {
+.groups {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
-    gap: var(--space-3);
+    gap: var(--space-5);
+}
+
+.feature-group {
+    min-width: 0;
+}
+
+.list {
+    padding: var(--space-1) var(--space-4);
+}
+
+/* 넓은 화면: 두 묶음을 같은 폭으로 나란히, 윗선을 맞춘다. */
+@media (min-width: 720px) {
+    .groups {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        align-items: start;
+        gap: var(--space-4);
+    }
 }

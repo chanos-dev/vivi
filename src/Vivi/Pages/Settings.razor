@@ -34,7 +34,7 @@
         <p class="hint">목표 음에서 이만큼 벗어나도 정확으로 봐요. 숫자가 작을수록 엄격해요.</p>
     </div>
 
-    <div class="presets tolerance" role="radiogroup" aria-label="튜너 정확 구간">
+    <div class="tolerance segmented" role="radiogroup" aria-label="튜너 정확 구간">
         @foreach (var option in TunerTolerance.Options)
         {
             var o = option;

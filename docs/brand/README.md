@@ -1,21 +1,23 @@
-# 브랜드 에셋 (Doremi)
+# 브랜드 에셋 (Plain)
 
 ## 앱 아이콘
 
-"v. 모노그램"에 Doremi 팔레트를 입힌 Cream 버전이다(2026-11-18 확정).
+로고 D안 "바늘"이다(2026-12-24 확정). v의 가운데 위에 점이 있어, 튜너 바늘이 정확한 자리에 온 모양이다.
 
-- **바탕:** Cream `#FFF8F0`
-- **글자 `v`:** G현 보라 `#8B6CFF`. Fredoka Bold(700)의 글리프를 패스로 변환해서 폰트 없이 렌더링된다.
-- **마침표:** A현 주황 `#FF9A3C`
+- **바탕:** 파우더 블루 `#C4D3EA`(회색이 섞인 연한 파랑)
+- **글자 `v`:** 먹색 `#1B1D1F`. 굵기 12(100 기준)의 둥근 선으로 그린다. 글꼴을 쓰지 않는다.
+- **점:** 강조색 `#2563EB`(앱의 버튼·선택 색과 같다)
+
+아이콘은 한 장만 쓴다. 라이트·다크 모드용을 따로 두지 않는다(홈 화면 아이콘을 모드별로 지정하는 방법이 기기마다 달라서, 두 모드 모두에서 보이는 색으로 정했다).
 
 | 파일 | 용도 |
 |---|---|
 | `app-icon.svg` | 둥근 모서리 버전. 원본이며 `wwwroot/favicon.svg`로 쓴다 |
 | `app-icon-fullbleed.svg` | 모서리 없는 정사각형. PNG 생성용(OS가 직접 둥근 모양으로 자름) |
 | `app-icon-1024.png` | 1024px 마스터 PNG |
-| `app-icon-alt-ink.svg`, `app-icon-alt-violet.svg` | 대안 시안(Ink 바탕, Violet 바탕) |
+| `wordmark.svg` | 워드마크. 선으로 그린 소문자 vivi, i의 점만 강조색 |
 
 앱에 들어가는 파일은 `wwwroot/`의 `icon-512.png`, `icon-192.png`, `apple-touch-icon.png`(180px, 홈 화면 아이콘용), `favicon.svg`이다.
-`v`와 마침표는 maskable 안전 영역(중앙 80% 원) 안에 들어간다.
+PNG는 `app-icon-fullbleed.svg`를 해당 크기로 그려서 만든다. `v`와 점은 maskable 안전 영역(중앙 80% 원) 안에 들어간다.
 
-Fredoka는 SIL Open Font License 1.1 서체이며, 아이콘에는 글리프 윤곽만 그림으로 들어 있다.
+앱 안의 워드마크는 `<Wordmark />` 컴포넌트가 같은 모양을 그린다.

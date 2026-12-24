@@ -17,10 +17,8 @@ let lastSent = 0;
 // .NET을 거치면 초당 12번만 그려져 뚝뚝 끊겨 보인다.
 const smoothing = 0.35;     // 검출값을 이만큼씩만 따라가 잔떨림을 줄인다(약 50ms).
 const gapMs = 200;          // 이보다 오래 소리가 없었으면 선을 끊는다.
-let trace = null;           // { line, dot, seconds, range, height, padding, frame }
+let trace = null;           // { line, dot, seconds, range, height, padding, a4Hz, frame }
 let points = [];            // { at, cents, note, first }
-let a4Hz = 440;
-let fixedHz = null;
 
 export { playTone };
 
@@ -87,13 +85,6 @@ function median(values) {
     return sorted[Math.floor(sorted.length / 2)];
 }
 
-/** 그래프가 편차를 잴 기준을 정한다. fixedTargetHz가 없으면 가장 가까운 음이 기준이다(자동). */
-export function setTarget(concertA4Hz, fixedTargetHz) {
-    a4Hz = concertA4Hz;
-    fixedHz = fixedTargetHz ?? null;
-    points = [];
-}
-
 /** 그래프 요소를 받아 그리기 시작한다. svg 안의 .trace-line 경로와 끝점(dot)을 움직인다. */
 export function attachTrace(svg, dot, options) {
     detachTrace();
@@ -109,15 +100,10 @@ function detachTrace() {
 
 // 그래프용 편차(센트). 판정은 .NET의 TunerReading이 하고, 여기서는 그리는 데만 쓴다.
 function addPoint(hz, now) {
-    let cents;
-    let note = 0;
-    if (fixedHz) {
-        cents = 1200 * Math.log2(hz / fixedHz);
-    } else {
-        const semitones = 12 * Math.log2(hz / a4Hz);
-        note = Math.round(semitones);
-        cents = (semitones - note) * 100;
-    }
+    // 가장 가까운 음에서 벗어난 정도.
+    const semitones = 12 * Math.log2(hz / (trace?.a4Hz ?? 440));
+    const note = Math.round(semitones);
+    let cents = (semitones - note) * 100;
 
     // 소리가 끊겼거나 목표 음이 바뀌면 새 선으로 시작한다(다른 음에 대한 편차와 잇지 않는다).
     const last = points[points.length - 1];

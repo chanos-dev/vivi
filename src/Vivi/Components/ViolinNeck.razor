@@ -12,7 +12,7 @@
                         style="left: @Pct(StringX(v, windowStart))"
                         aria-pressed="@(isOpenSelected ? "true" : "false")"
                         aria-label="@MusicText.StringName(v) 개방현 @v.OpenPitch()"
-                        @onclick="() => OpenSelected.InvokeAsync(v)">@v</button>
+                        @onclick="() => OpenSelected.InvokeAsync(v)"><span class="head-dot" aria-hidden="true"></span>@v</button>
             }
         </div>
 
@@ -25,7 +25,7 @@
                 }
                 @foreach (var violinString in EViolinStringExtensions.All)
                 {
-                    <line class="string" x1="@(Num(StringX(violinString, windowStart)))" y1="0"
+                    <line class="string @MusicText.ToneKey(violinString)" x1="@(Num(StringX(violinString, windowStart)))" y1="0"
                           x2="@(Num(StringX(violinString, windowEnd)))" y2="@NeckHeight" />
                 }
             </svg>

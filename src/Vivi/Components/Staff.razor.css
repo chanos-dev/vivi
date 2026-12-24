@@ -10,7 +10,8 @@
 }
 
 .staff-line {
-    stroke-width: 13;
+    stroke: var(--color-ink);
+    stroke-width: 11;
 }
 
 .ledger-line {

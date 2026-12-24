@@ -1,14 +1,42 @@
 .page-header {
-    margin-bottom: var(--space-5);
+    margin-bottom: var(--space-4);
+}
+
+.title-row {
+    display: flex;
+    align-items: center;
+    min-height: var(--touch-target);
+}
+
+.back {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--touch-target);
+    height: var(--touch-target);
+    margin-left: calc(var(--space-3) * -1);
+    color: var(--color-text);
+}
+
+.back svg {
+    width: 24px;
+    height: 24px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
 }
 
 h1 {
     margin: 0;
-    font-size: 1.9rem;
+    font-size: 1.375rem;
+    line-height: 1.3;
     outline: none;
 }
 
 .subtitle {
-    margin: var(--space-1) 0 0;
+    margin: 0;
     color: var(--color-text-muted);
+    font-size: 0.875rem;
 }

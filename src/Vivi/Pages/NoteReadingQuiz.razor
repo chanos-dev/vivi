@@ -4,7 +4,7 @@
 
 <PageTitle>음 읽기 퀴즈 · Vivi</PageTitle>
 
-<PageHeader Title="음 읽기 퀴즈" Subtitle="오선보의 음 이름 맞히기" />
+<PageHeader Back Title="음 읽기 퀴즈" Subtitle="오선보의 음 이름 맞히기" />
 
 @if (round is null)
 {
@@ -46,7 +46,7 @@ else
 
     @if (range.IncludeAccidentals)
     {
-        <div class="accidentals" role="radiogroup" aria-label="임시표">
+        <div class="accidentals segmented" role="radiogroup" aria-label="임시표">
             @foreach (var accidental in AccidentalChoices)
             {
                 var a = accidental;

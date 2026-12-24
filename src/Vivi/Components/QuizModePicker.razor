@@ -1,7 +1,7 @@
 @* 퀴즈 문제 수: 정해진 한 판(10문제) 또는 무한 모드(그만할 때까지 계속). *@
 <section class="mode" aria-label="문제 수">
     <h2>문제 수</h2>
-    <div class="choices" role="radiogroup" aria-label="문제 수">
+    <div class="choices segmented" role="radiogroup" aria-label="문제 수">
         <button type="button" role="radio" aria-checked="@(Endless ? "false" : "true")"
                 class="chip @(Endless ? null : "selected")" @onclick="() => SetAsync(false)">
             <span class="num">@QuizRound.DefaultLength</span>문제

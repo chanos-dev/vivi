@@ -29,33 +29,14 @@
 else
 {
     var shown = reading;
-    var referenceString = fixedString ?? heardString;
-
-    @* 작은 화면: 현 칩 한 줄 + 미터 카드 + 기준음 버튼. 넓은 화면(720px 이상): 미터 카드 왼쪽, 현 목록 오른쪽. *@
+    @* 작은 화면: 미터 카드 + 기준음 버튼(가장 가까운 현). 넓은 화면(720px 이상): 미터 카드 왼쪽, 현별 기준음 목록 오른쪽. *@
     <div class="tuner">
         <div class="main">
-            <div class="string-row" role="radiogroup" aria-label="맞출 현">
-                <button type="button" role="radio" aria-checked="@(fixedString is null ? "true" : "false")"
-                        class="chip auto @(fixedString is null ? "selected" : null)" @onclick="() => SelectString(null)">자동</button>
-                @foreach (var violinString in EViolinStringExtensions.All)
-                {
-                    var s = violinString;
-                    <button type="button" role="radio" aria-checked="@(fixedString == s ? "true" : "false")"
-                            aria-label="@MusicText.StringName(s)"
-                            class="string-dot @MusicText.ToneKey(s) @(fixedString == s ? "selected" : null)"
-                            @onclick="() => SelectString(s)">@s</button>
-                }
-            </div>
-
             <section class="meter-card" aria-label="음정">
                 <div class="note @(shown is null ? "waiting" : null)">
                     @if (shown is { } r)
                     {
                         <PitchLabel Pitch="r.Target" />
-                    }
-                    else if (fixedString is { } waitingFor)
-                    {
-                        <PitchLabel Pitch="waitingFor.OpenPitch()" />
                     }
                     else
                     {
@@ -79,7 +60,7 @@ else
                 }
                 else
                 {
-                    <p class="status idle"><span>@(fixedString is { } f ? $"{MusicText.StringName(f)}을 켜 보세요" : "소리를 기다리는 중이에요")</span></p>
+                    <p class="status idle"><span>소리를 기다리는 중이에요</span></p>
                 }
 
                 <div class="meter" aria-hidden="true">
@@ -123,32 +104,26 @@ else
             </section>
 
             <div class="actions">
-                <button type="button" class="btn reference" @onclick="() => PlayReferenceAsync(referenceString)">
-                    <SpeakerIcon /><span>@MusicText.StringName(referenceString) 기준음 듣기</span>
+                <button type="button" class="btn reference" aria-label="@MusicText.StringName(heardString) 기준음 듣기"
+                        @onclick="() => PlayReferenceAsync(heardString)">
+                    <SpeakerIcon /><span>@MusicText.StringName(heardString) 기준음</span>
                 </button>
                 <button type="button" class="btn quiz-quit" @onclick="StopAsync">멈추기</button>
             </div>
         </div>
 
-        <aside class="string-panel" aria-label="현 고르기">
-            <div class="panel-head">
-                <h2>현 고르기</h2>
-                <button type="button" class="chip @(fixedString is null ? "selected" : null)"
-                        aria-pressed="@(fixedString is null ? "true" : "false")" @onclick="() => SelectString(null)">자동</button>
-            </div>
+        <aside class="string-panel" aria-label="기준음 듣기">
+            <h2>기준음 듣기</h2>
             @foreach (var violinString in EViolinStringExtensions.All)
             {
                 var s = violinString;
-                <div class="string-item @(fixedString == s ? "selected" : null)">
-                    <button type="button" class="string-pick" aria-pressed="@(fixedString == s ? "true" : "false")"
-                            aria-label="@MusicText.StringName(s) 고정" @onclick="() => SelectString(s)">
-                        <span class="string-dot @MusicText.ToneKey(s)" aria-hidden="true">@s</span>
-                        <span class="string-name"><PitchLabel Pitch="s.OpenPitch()" /></span>
-                        <span class="string-hz num">@concertPitch.FrequencyOf(s.OpenPitch()).ToString("0.0") Hz</span>
-                    </button>
-                    <button type="button" class="btn btn-icon listen" aria-label="@MusicText.StringName(s) 기준음 듣기"
-                            @onclick="() => PlayReferenceAsync(s)"><SpeakerIcon /></button>
-                </div>
+                <button type="button" class="string-item" aria-label="@MusicText.StringName(s) 기준음 듣기"
+                        @onclick="() => PlayReferenceAsync(s)">
+                    <span class="dot string-dot-@MusicText.ToneKey(s)" aria-hidden="true"></span>
+                    <span class="string-name"><PitchLabel Pitch="s.OpenPitch()" /></span>
+                    <span class="string-hz num">@concertPitch.FrequencyOf(s.OpenPitch()).ToString("0.0") Hz</span>
+                    <SpeakerIcon />
+                </button>
             }
             <button type="button" class="btn quiz-quit" @onclick="StopAsync">멈추기</button>
         </aside>
@@ -177,7 +152,6 @@ else
 
     private ConcertPitch concertPitch = ConcertPitch.Default;
     private int tolerance = TunerTolerance.DefaultCents;
-    private EViolinString? fixedString;
     private EViolinString heardString = EViolinString.A;
     private TunerReading? reading;
     private TimeSpan lastHeard;
@@ -216,18 +190,7 @@ else
             // 듣는 화면이 그려진 뒤에야 그래프 요소가 생긴다.
             traceAttached = true;
             await module.InvokeVoidAsync("attachTrace", traceSvg, traceDot,
-                new { seconds = TraceSeconds, range = MeterRange, height = TraceHeight, padding = TracePadding });
-            await SendTargetAsync();
-        }
-    }
-
-    /// <summary>그래프가 편차를 잴 기준(기준음, 고정한 현의 Hz)을 JS에 알린다.</summary>
-    private async Task SendTargetAsync()
-    {
-        if (module is not null)
-        {
-            double? fixedHz = fixedString is { } s ? concertPitch.FrequencyOf(s.OpenPitch()) : null;
-            await module.InvokeVoidAsync("setTarget", concertPitch.A4Hz, fixedHz);
+                new { seconds = TraceSeconds, range = MeterRange, height = TraceHeight, padding = TracePadding, a4Hz = concertPitch.A4Hz });
         }
     }
 
@@ -292,11 +255,7 @@ else
         var now = clock.Elapsed;
         if (hz is { } value && double.IsFinite(value) && value > 0)
         {
-            var next = fixedString is { } s
-                ? TunerReading.ForString(value, s, concertPitch, tolerance)
-                : TunerReading.Nearest(value, concertPitch, tolerance);
-
-            reading = next;
+            reading = TunerReading.Nearest(value, concertPitch, tolerance);
             heardString = TunerReading.NearestString(value, concertPitch);
             lastHeard = now;
         }
@@ -306,13 +265,6 @@ else
         }
 
         StateHasChanged();
-    }
-
-    private async Task SelectString(EViolinString? violinString)
-    {
-        fixedString = violinString;
-        reading = null;
-        await SendTargetAsync();
     }
 
     private async Task PlayReferenceAsync(EViolinString violinString)

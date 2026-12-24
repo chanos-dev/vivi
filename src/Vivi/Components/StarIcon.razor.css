@@ -3,13 +3,14 @@
     width: 24px;
     height: 24px;
     fill: none;
-    stroke: var(--color-border);
-    stroke-width: 2.4;
+    fill: var(--color-star-empty);
+    stroke: var(--color-star-empty);
+    stroke-width: 2;
     stroke-linecap: round;
     stroke-linejoin: round;
 }
 
 .star.filled {
     fill: var(--color-star);
-    stroke: var(--color-text);
+    stroke: var(--color-star);
 }

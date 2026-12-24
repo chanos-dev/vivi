@@ -1,81 +1,64 @@
 /* ==========================================================================
-   Fonts — 앱에 포함한 파일(wwwroot/fonts)만 쓴다. 네트워크 없이도 같은 서체로 보인다.
-   Fredoka·Jua·고운돋움 모두 SIL OFL 1.1 (docs/licenses). 필요한 글자만 추린 woff2.
+   Font — 앱에 포함한 파일(wwwroot/fonts)만 쓴다. 네트워크 없이도 같은 서체로 보인다.
+   Vivi Sans = Pretendard(SIL OFL 1.1, docs/licenses)에서 필요한 글자만 추린 가변 서체. docs/fonts.md 참고.
    ========================================================================== */
 
 @font-face {
-    font-family: "Fredoka";
+    font-family: "Vivi Sans";
     font-style: normal;
-    font-weight: 400 700;
+    font-weight: 100 900;
     font-display: swap;
-    src: url("../fonts/Fredoka.woff2") format("woff2");
-}
-
-@font-face {
-    font-family: "Jua";
-    font-style: normal;
-    font-weight: 400;
-    font-display: swap;
-    src: url("../fonts/Jua.woff2") format("woff2");
-}
-
-@font-face {
-    font-family: "Gowun Dodum";
-    font-style: normal;
-    font-weight: 400;
-    font-display: swap;
-    src: url("../fonts/GowunDodum.woff2") format("woff2");
+    src: url("../fonts/ViviSans.woff2") format("woff2");
 }
 
 /* ==========================================================================
-   Design tokens — "Doremi" (시안 5)
+   Design tokens — "Plain" (차분한 안)
    ========================================================================== */
 
 :root {
-    color-scheme: light; /* 기기 다크 모드와 관계없이 항상 Cream 라이트 테마 */
+    color-scheme: light; /* 기기 다크 모드와 관계없이 항상 라이트 테마 */
 
-    /* Surface & text */
-    --color-bg: #FFF8F0;
+    /* Surface & text: 화면의 대부분은 회색 배경과 흰 면이다 */
+    --color-bg: #F4F5F7;
     --color-surface: #FFFFFF;
-    --color-border: #F0E4D6;
-    --color-text: #2A2540;          /* Ink */
-    --color-text-muted: #6B6480;
+    --color-fill: #ECEEF1;          /* 보조 버튼, 구획 선택 바탕, 아이콘 바탕 */
+    --color-border: #E5E8EB;
+    --color-border-strong: #C5CBD2; /* 빈 점, 눈금처럼 또렷해야 하는 선 */
+    --color-text: #1B1D1F;
+    --color-text-muted: #5A6470;
+    --color-text-hint: #8A949E;     /* 장식, 큰 글자, 아이콘 전용(본문에는 대비가 모자란다) */
+    --color-ink: #333D4B;           /* 지판의 점, 그래프 선처럼 글자가 아닌 진한 면 */
+    --color-on-ink: #FFFFFF;
 
-    /* Brand accent (violet) */
-    --color-accent: #5B3FE0;
-    --color-accent-strong: #3F27B5;
-    --color-accent-soft: #EFEAFF;
+    /* Accent: 누를 수 있는 것과 선택된 것에만 쓰는 단 하나의 강조색 */
+    --color-accent: #2563EB;
+    --color-accent-strong: #1D4FD7;
+    --color-accent-soft: #EAF1FF;
     --color-on-accent: #FFFFFF;
 
-    /* Primary action = Ink button with a "pressable" bottom shadow */
-    --color-primary: #2A2540;
-    --color-primary-shadow: #0F0C1C;
+    /* Primary action = 강조색 버튼 */
+    --color-primary: var(--color-accent);
+    --color-primary-pressed: var(--color-accent-strong);
     --color-on-primary: #FFFFFF;
 
-    /* Inverse card (e.g. streak / today) */
-    --color-inverse-bg: #2A2540;
-    --color-inverse-text: #FFFFFF;
-    --color-inverse-muted: #D9D3EE;
-
-    /* String colors — 각 현의 고유 색. fill은 면, on은 그 위 텍스트, text는 흰 바탕 위 텍스트 */
-    --string-g: #8B6CFF;  --string-g-on: #1E1640;  --string-g-text: #3F27B5;
-    --string-d: #2BB5A0;  --string-d-on: #0D2E29;  --string-d-text: #0D5C50;
-    --string-a: #FF9A3C;  --string-a-on: #3A1D04;  --string-a-text: #9A4A0C;
-    --string-e: #FF6B9A;  --string-e-on: #3D0B1C;  --string-e-text: #A3214D;
+    /* String colors — 현을 나타내는 작은 점과 줄에만 쓴다. on은 그 위 글자, text는 흰 바탕 위 글자 */
+    --string-g: #6C63D9;  --string-g-on: #FFFFFF;  --string-g-text: #4A42B8;
+    --string-d: #1F9E8A;  --string-d-on: #0B2B26;  --string-d-text: #0F6E60;
+    --string-a: #D9822B;  --string-a-on: #2E1903;  --string-a-text: #9A5410;
+    --string-e: #D9577E;  --string-e-on: #33081A;  --string-e-text: #A8325A;
 
     /* Feedback */
-    --color-success: #0D5C50;
-    --color-success-soft: #DDF5EF;
-    --color-danger: #B0234F;
-    --color-danger-soft: #FFE3EA;
-    --color-star: #FFD166;          /* 성취/별 장식 전용 */
+    --color-success: #0A7D4F;
+    --color-success-soft: #E6F5EE;
+    --color-danger: #C9321F;
+    --color-danger-soft: #FDECEA;
+    --color-star: var(--color-accent);
+    --color-star-empty: #D5D9DE;
 
-    /* Typography */
-    --font-body: "Gowun Dodum", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", system-ui, sans-serif;
-    --font-heading: "Jua", "Gowun Dodum", -apple-system, "Apple SD Gothic Neo", sans-serif;
-    --font-latin: "Fredoka", "Jua", -apple-system, system-ui, sans-serif;
+    /* Typography: 서체는 하나, 위계는 굵기와 크기로 */
+    --font-body: "Vivi Sans", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", system-ui, sans-serif;
 
-    /* Spacing */
+    /* Spacing (8px 기준) */
     --space-1: 0.25rem;
     --space-2: 0.5rem;
     --space-3: 0.75rem;
@@ -84,19 +67,20 @@
     --space-6: 2rem;
 
     /* Shape */
-    --radius-md: 18px;
-    --radius-lg: 24px;
-    --radius-pill: 999px;
-    --border-width: 2px;
-    --press-depth: 4px;
-    --color-scrim: rgba(42, 37, 64, 0.45); /* 시트 뒤를 덮는 반투명 Ink */
-    --shadow-knob: 0 2px 0 rgba(42, 37, 64, 0.25);      /* 미터의 점처럼 살짝 뜬 손잡이 */
-    --shadow-float: 0 -6px 18px rgba(42, 37, 64, 0.16); /* 화면 아래에 떠 있는 카드(지판 지도 정보 카드) */
+    --radius-sm: 8px;   /* 버튼, 칩, 입력 */
+    --radius-md: 12px;  /* 카드 */
+    --radius-lg: 16px;  /* 시트, 창 */
+    --radius-pill: 999px; /* 원, 스위치, 진행 막대 */
+    --border-width: 1px;
+    --color-scrim: rgba(27, 29, 31, 0.45);
+    --shadow-knob: 0 1px 3px rgba(27, 29, 31, 0.25);
+    --shadow-raised: 0 1px 2px rgba(27, 29, 31, 0.12);  /* 구획 선택의 고른 칸 */
+    --shadow-float: 0 0 0 1px var(--color-border), 0 6px 16px rgba(27, 29, 31, 0.08); /* 화면 위에 뜬 카드 */
 
     /* Sizing */
     --touch-target: 44px;
-    --touch-target-lg: 56px;
-    --tabbar-height: 64px;
+    --touch-target-lg: 52px;
+    --tabbar-height: 60px;
     --content-max-width: 720px;
 }
 
@@ -111,7 +95,7 @@
 }
 
 html {
-    background: var(--color-bg); /* 오버스크롤 영역까지 Cream */
+    background: var(--color-bg); /* 오버스크롤 영역까지 같은 색 */
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
 }
@@ -124,6 +108,7 @@ body {
     line-height: 1.5;
     word-break: keep-all;
     overflow-wrap: anywhere;
+    -webkit-font-smoothing: antialiased;
     -webkit-tap-highlight-color: transparent;
     overflow: hidden; /* 스크롤은 .app-main 안에서만 한다(탭바 고정) */
     overscroll-behavior: none;
@@ -132,8 +117,8 @@ body {
 h1,
 h2,
 h3 {
-    font-family: var(--font-heading);
-    font-weight: 400; /* Jua는 단일 굵기 */
+    font-weight: 700;
+    letter-spacing: -0.01em;
 }
 
 a {
@@ -148,26 +133,33 @@ button {
     user-select: none;
 }
 
+:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+}
+
 /* ==========================================================================
    Shared controls
    ========================================================================== */
 
+/* 보조 버튼(회색). 주요 동작은 .btn-primary를 함께 쓴다. */
 .btn {
     min-height: var(--touch-target);
-    padding: 0 var(--space-5);
-    border: var(--border-width) solid var(--color-border);
-    border-radius: var(--radius-pill);
-    background: var(--color-surface);
-    font-family: var(--font-heading);
+    padding: 0 var(--space-4);
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: var(--color-fill);
+    font-weight: 700;
     cursor: pointer;
 }
 
 .btn:active:not(:disabled) {
-    background: var(--color-accent-soft);
+    background: var(--color-border);
 }
 
 .btn:disabled {
-    opacity: 0.4;
+    background: var(--color-fill);
+    color: var(--color-text-hint);
     cursor: default;
 }
 
@@ -181,45 +173,84 @@ button {
 
 .btn-primary {
     min-height: var(--touch-target-lg);
-    border: 0;
     background: var(--color-primary);
     color: var(--color-on-primary);
-    font-size: 1.1rem;
-    box-shadow: 0 var(--press-depth) 0 var(--color-primary-shadow);
+    font-size: 1.0625rem;
 }
 
 .btn-primary:active:not(:disabled) {
-    background: var(--color-primary);
-    transform: translateY(var(--press-depth));
-    box-shadow: none;
+    background: var(--color-primary-pressed);
 }
 
 .chip {
     min-height: var(--touch-target);
-    padding: 0 var(--space-4);
+    padding: 0 var(--space-3);
     border: var(--border-width) solid var(--color-border);
-    border-radius: var(--radius-pill);
+    border-radius: var(--radius-sm);
     background: var(--color-surface);
-    font-family: var(--font-latin);
     font-weight: 500;
     font-variant-numeric: tabular-nums;
     cursor: pointer;
 }
 
 .chip.selected {
-    border-color: var(--string-g);
+    border-color: var(--color-accent);
     background: var(--color-accent-soft);
-    color: var(--color-accent-strong);
-    font-weight: 600;
+    color: var(--color-accent);
+    font-weight: 700;
 }
 
-/* 음 이름, Hz, 센트, 손가락 번호 등 라틴 문자·숫자 */
+/* 구획 선택: 둘 중 하나를 고르는 칩 묶음. 회색 바탕 위에서 고른 칸만 흰색으로 올라온다. */
+.segmented {
+    display: flex;
+    gap: 2px;
+    padding: 3px;
+    border-radius: var(--radius-sm);
+    background: var(--color-fill);
+}
+
+.segmented > .chip {
+    flex: 1;
+    min-height: calc(var(--touch-target) - 6px);
+    border: 0;
+    border-radius: 6px;
+    background: none;
+    color: var(--color-text-muted);
+}
+
+.segmented > .chip.selected {
+    background: var(--color-surface);
+    color: var(--color-text);
+    box-shadow: var(--shadow-raised);
+}
+
+/* 흰 면 카드 */
+.card {
+    padding: var(--space-4);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+}
+
+/* 묶음 제목: 카드 위의 작은 회색 제목 */
+.group-title {
+    margin: 0 var(--space-1) var(--space-2);
+    color: var(--color-text-muted);
+    font-size: 0.8125rem;
+    font-weight: 700;
+}
+
+/* 음 이름, Hz, 센트, 손가락 번호 등 숫자: 자리 폭을 맞춘다 */
 .num {
-    font-family: var(--font-latin);
     font-variant-numeric: tabular-nums;
 }
 
-/* 현 색상 톤: 배경 면 + 그 위 텍스트 */
+/* 현을 나타내는 작은 점 */
+.string-dot-g { background: var(--string-g); }
+.string-dot-d { background: var(--string-d); }
+.string-dot-a { background: var(--string-a); }
+.string-dot-e { background: var(--string-e); }
+
+/* 현 색상 톤: 배경 면 + 그 위 글자. 작은 면에만 쓴다. */
 .tone-g { background: var(--string-g); color: var(--string-g-on); }
 .tone-d { background: var(--string-d); color: var(--string-d-on); }
 .tone-a { background: var(--string-a); color: var(--string-a-on); }
@@ -236,8 +267,7 @@ button {
 
 .quiz-staff {
     padding: var(--space-3) var(--space-2);
-    border: var(--border-width) solid var(--color-border);
-    border-radius: var(--radius-lg);
+    border-radius: var(--radius-md);
     background: var(--color-surface);
 }
 
@@ -249,15 +279,14 @@ button {
 .quiz-feedback {
     display: flex;
     align-items: center;
-    justify-content: center;
     gap: var(--space-2);
     min-height: var(--touch-target-lg);
     margin: var(--space-3) 0;
     padding: var(--space-2) var(--space-4);
-    border-radius: var(--radius-pill);
+    border-radius: var(--radius-sm);
     color: var(--color-text-muted);
-    font-family: var(--font-heading);
-    font-size: 1.15rem;
+    font-size: 1rem;
+    font-weight: 700;
 }
 
 .quiz-feedback.correct {
@@ -273,15 +302,15 @@ button {
 .quiz-footer {
     display: flex;
     flex-direction: column;
-    gap: var(--space-3);
+    gap: var(--space-2);
     margin-top: var(--space-5);
 }
 
 .quiz-quit {
     align-self: center;
-    border-color: transparent;
     background: none;
     color: var(--color-text-muted);
+    font-weight: 600;
 }
 
 /* ==========================================================================
@@ -319,8 +348,7 @@ button {
         content: "An error has occurred."
     }
 
-/* 로딩 화면 (시안 D: 통통 튀는 워드마크) — Blazor가 #app을 렌더링하면 사라진다.
-   글자는 Fredoka Bold 글리프를 패스로 넣어 웹폰트 없이 그린다. */
+/* 로딩 화면 — Blazor가 #app을 렌더링하면 사라진다. 워드마크는 선으로 그린 SVG라 웹폰트 없이 보인다. */
 .vivi-loader {
     position: fixed;
     inset: 0;
@@ -328,54 +356,33 @@ button {
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    background: var(--color-bg);
+    background: var(--color-surface);
 }
 
-.vivi-letters {
-    display: flex;
-    align-items: flex-end;
-    gap: 4px;
-    padding-top: 29px; /* 튀어 오를 공간 */
-}
-
-/* 글자와 그림자를 한 묶음으로 두어 그림자가 항상 글자 중심 아래에 온다 */
-.vivi-glyph {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: var(--space-2);
-}
-
-.vivi-letter {
+.vivi-mark {
     display: block;
-    height: 55px;
-    animation: vivi-hop 1.3s cubic-bezier(0.3, 0.7, 0.4, 1) infinite;
+    height: 64px;
+    fill: none;
+    stroke: var(--color-text);
+    stroke-width: 24;
+    stroke-linecap: round;
+    stroke-linejoin: round;
 }
 
-.vivi-shadow {
-    width: 18px;
-    height: 7px;
-    border-radius: var(--radius-pill);
-    background: var(--color-text);
-    opacity: 0.35;
-    animation: vivi-shadow 1.3s cubic-bezier(0.3, 0.7, 0.4, 1) infinite;
+.vivi-mark .dot {
+    fill: var(--color-accent);
+    stroke: none;
+    animation: vivi-pulse 1.2s ease-in-out infinite;
 }
 
-.vivi-shadow.wide { width: 34px; }
-.vivi-shadow:not(.wide) { width: 16px; }
-.vivi-shadow.vivi-d1 { background: var(--string-g); }
-.vivi-shadow.vivi-d2 { background: var(--string-d); }
-.vivi-shadow.vivi-d3 { background: var(--string-a); }
-.vivi-shadow.vivi-d4 { background: var(--string-e); }
-
-.vivi-d1 { animation-delay: 0s; }
-.vivi-d2 { animation-delay: 0.14s; }
-.vivi-d3 { animation-delay: 0.28s; }
-.vivi-d4 { animation-delay: 0.42s; }
+.vivi-mark .dot + .dot,
+.vivi-mark .dot.second {
+    animation-delay: 0.3s;
+}
 
 .vivi-progress {
-    width: 180px;
-    height: 8px;
+    width: 160px;
+    height: 4px;
     margin-top: var(--space-6);
     border-radius: var(--radius-pill);
     background: var(--color-border);
@@ -386,16 +393,14 @@ button {
     width: var(--blazor-load-percentage, 0%);
     height: 100%;
     border-radius: var(--radius-pill);
-    background: var(--color-primary);
+    background: var(--color-accent);
     transition: width 0.12s linear;
 }
 
 .vivi-percent {
     margin-top: var(--space-3);
     color: var(--color-text-muted);
-    font-family: var(--font-latin);
-    font-size: 1rem;
-    font-weight: 600;
+    font-size: 0.8125rem;
     font-variant-numeric: tabular-nums;
 }
 
@@ -403,30 +408,23 @@ button {
     content: var(--blazor-load-percentage-text, "");
 }
 
-@keyframes vivi-hop {
-    0%, 55%, 100% { transform: translateY(0); }
-    25% { transform: translateY(-26px); }
-    40% { transform: translateY(2px); }
+@keyframes vivi-pulse {
+    0%, 60%, 100% { opacity: 1; }
+    30% { opacity: 0.25; }
 }
 
-@keyframes vivi-shadow {
-    0%, 55%, 100% { transform: scaleX(1); opacity: 0.35; }
-    25% { transform: scaleX(0.55); opacity: 0.15; }
-}
-
-/* 로딩이 끝나 앱이 그려질 때 홈 화면이 부드럽게 나타난다 */
+/* 로딩이 끝나 앱이 그려질 때 화면이 부드럽게 나타난다 */
 @keyframes vivi-fade-in {
-    from { opacity: 0; transform: translateY(8px); }
-    to { opacity: 1; transform: none; }
+    from { opacity: 0; }
+    to { opacity: 1; }
 }
 
 .app-shell {
-    animation: vivi-fade-in 0.45s ease-out both;
+    animation: vivi-fade-in 0.3s ease-out both;
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .vivi-letter,
-    .vivi-shadow,
+    .vivi-mark .dot,
     .app-shell {
         animation: none;
     }

@@ -1,5 +1,13 @@
 <header class="page-header">
-    <h1>@Title</h1>
+    <div class="title-row">
+        @if (Back)
+        {
+            <a class="back" href="@Routes.Home" aria-label="홈으로">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg>
+            </a>
+        }
+        <h1>@Title</h1>
+    </div>
     @if (Subtitle is not null)
     {
         <p class="subtitle">@Subtitle</p>
@@ -12,4 +20,8 @@
 
     [Parameter]
     public string? Subtitle { get; set; }
+
+    /// <summary>탭바에 없는 화면: 제목 앞에 홈으로 돌아가는 화살표를 둔다.</summary>
+    [Parameter]
+    public bool Back { get; set; }
 }

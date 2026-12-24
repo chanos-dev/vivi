@@ -8,8 +8,8 @@
 }
 
 .segmented {
-    display: flex;
-    gap: var(--space-2);
+    flex: 1;
+    max-width: 14rem;
 }
 
 /* 줄을 나눈다: 소리 버튼과 범례는 둘째 줄. */
@@ -23,14 +23,14 @@
     align-items: center;
     gap: var(--space-1);
     padding: 0 var(--space-3);
+    border-color: transparent;
+    background: var(--color-fill);
     color: var(--color-text-muted);
     white-space: nowrap;
 }
 
 .sound.on {
-    border-color: var(--color-accent);
-    background: var(--color-accent-soft);
-    color: var(--color-accent-strong);
+    color: var(--color-text);
 }
 
 .legend {
@@ -40,13 +40,14 @@
     gap: var(--space-2);
     margin: 0;
     color: var(--color-text-muted);
-    font-size: 0.85rem;
+    font-size: 0.8125rem;
 }
 
 .legend-dot {
     width: 14px;
     height: 14px;
-    border: 3px solid var(--color-text-muted);
+    border: 2px solid var(--color-border-strong);
+    background: var(--color-surface);
     border-radius: 50%;
 }
 
@@ -62,8 +63,7 @@
     bottom: var(--space-2);
     z-index: 1;
     padding: var(--space-3) var(--space-4);
-    border: var(--border-width) solid var(--color-border);
-    border-radius: var(--radius-lg);
+    border-radius: var(--radius-md);
     background: var(--color-surface);
     box-shadow: var(--shadow-float);
 }
@@ -84,6 +84,7 @@
 .detail-pitch {
     flex: none;
     font-size: 2.25rem;
+    font-weight: 700;
     line-height: 1;
 }
 
@@ -92,7 +93,7 @@
     flex: 1 1 0;
     flex-direction: column;
     align-items: flex-start;
-    gap: var(--space-2);
+    gap: var(--space-1);
     min-width: 0;
 }
 
@@ -104,12 +105,23 @@
     font-size: 1.1rem;
 }
 
+/* 운지 문구: 앞의 작은 점만 현 색이다. */
 .badge {
-    padding: var(--space-1) var(--space-3);
-    border-radius: var(--radius-lg);
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
     white-space: nowrap; /* "… 3번 (낮게)"가 두 줄로 나뉘지 않게 한다 */
-    font-family: var(--font-heading);
-    font-size: 0.95rem;
+    color: var(--color-text-muted);
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+
+.badge::before {
+    content: "";
+    flex: none;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
 }
 
 .hz {
@@ -136,10 +148,10 @@
     white-space: nowrap;
 }
 
-.badge.g { background: var(--string-g); color: var(--string-g-on); }
-.badge.d { background: var(--string-d); color: var(--string-d-on); }
-.badge.a { background: var(--string-a); color: var(--string-a-on); }
-.badge.e { background: var(--string-e); color: var(--string-e-on); }
+.badge.g::before { background: var(--string-g); }
+.badge.d::before { background: var(--string-d); }
+.badge.a::before { background: var(--string-a); }
+.badge.e::before { background: var(--string-e); }
 
 .stack {
     display: none; /* 넓은 화면에서만 쓴다 */
@@ -170,7 +182,6 @@
     }
 
     .badge {
-        padding: var(--space-1) var(--space-2);
         font-size: 0.8rem;
     }
 
@@ -236,7 +247,6 @@
     }
 
     .badge {
-        padding: var(--space-1) var(--space-2);
         font-size: 0.85rem;
     }
 

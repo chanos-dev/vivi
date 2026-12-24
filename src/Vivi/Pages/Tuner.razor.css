@@ -4,9 +4,8 @@
     flex-direction: column;
     align-items: center;
     gap: var(--space-3);
-    padding: var(--space-5) var(--space-4);
-    border: var(--border-width) solid var(--color-border);
-    border-radius: var(--radius-lg);
+    padding: var(--space-6) var(--space-4);
+    border-radius: var(--radius-md);
     background: var(--color-surface);
     text-align: center;
 }
@@ -15,17 +14,17 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 96px;
-    height: 96px;
+    width: 72px;
+    height: 72px;
     border-radius: 50%;
-    background: var(--color-accent-soft);
-    color: var(--color-accent);
-    font-size: 2.4rem;
+    background: var(--color-fill);
+    color: var(--color-ink);
+    font-size: 2rem;
 }
 
 .start-card h2 {
     margin: 0;
-    font-size: 1.3rem;
+    font-size: 1.1875rem;
 }
 
 .start-card p {
@@ -41,10 +40,10 @@
     gap: var(--space-2);
     margin: var(--space-4) 0 0;
     padding: var(--space-3) var(--space-4);
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-sm);
     background: var(--color-danger-soft);
     color: var(--color-danger);
-    font-size: 0.95rem;
+    font-size: 0.875rem;
 }
 
 .start {
@@ -61,57 +60,23 @@
 .main {
     display: flex;
     flex-direction: column;
-    gap: var(--space-4);
-}
-
-.string-row {
-    display: flex;
-    align-items: center;
-    justify-content: center;
     gap: var(--space-3);
 }
 
-.string-dot {
-    display: flex;
+.dot {
     flex: none;
-    align-items: center;
-    justify-content: center;
-    width: var(--touch-target);
-    height: var(--touch-target);
-    padding: 0;
-    border: 0;
+    width: 10px;
+    height: 10px;
     border-radius: 50%;
-    font-family: var(--font-latin);
-    font-size: 1.15rem;
-    font-weight: 700;
-    line-height: 1;
-}
-
-button.string-dot {
-    cursor: pointer;
-}
-
-.string-dot.g { background: var(--string-g); color: var(--string-g-on); }
-.string-dot.d { background: var(--string-d); color: var(--string-d-on); }
-.string-dot.a { background: var(--string-a); color: var(--string-a-on); }
-.string-dot.e { background: var(--string-e); color: var(--string-e-on); }
-
-.string-dot.selected {
-    box-shadow: 0 0 0 3px var(--color-bg), 0 0 0 6px var(--color-text);
-}
-
-.auto {
-    font-family: var(--font-heading);
 }
 
 .meter-card {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: var(--space-3);
-    padding: var(--space-4);
-    border: var(--border-width) solid var(--color-border);
-    border-radius: var(--radius-lg);
+    gap: var(--space-2);
+    padding: var(--space-4) var(--space-4) var(--space-3);
+    border-radius: var(--radius-md);
     background: var(--color-surface);
 }
 
@@ -119,8 +84,8 @@ button.string-dot {
     display: flex;
     align-items: center;
     justify-content: center;
-    height: 5rem;
-    font-size: 5rem;
+    height: 4rem;
+    font-size: 4rem;
     line-height: 1;
 }
 
@@ -130,6 +95,7 @@ button.string-dot {
 
 .note ::deep .pitch-label {
     font-weight: 700;
+    letter-spacing: -0.02em;
 }
 
 .dash {
@@ -143,22 +109,18 @@ button.string-dot {
     display: inline-flex;
     align-items: center;
     gap: var(--space-2);
-    min-height: 2.25rem;
+    min-height: 1.75rem;
     margin: 0;
-    padding: 0 var(--space-4);
-    border-radius: var(--radius-pill);
-    font-family: var(--font-heading);
-    font-size: 1.05rem;
+    font-weight: 700;
+    font-size: 1.0625rem;
     white-space: nowrap;
 }
 
 .status.in-tune {
-    background: var(--color-success-soft);
     color: var(--color-success);
 }
 
 .status.off {
-    background: var(--color-danger-soft);
     color: var(--color-danger);
 }
 
@@ -171,7 +133,7 @@ button.string-dot {
     height: 1.15em;
     fill: none;
     stroke: currentColor;
-    stroke-width: 2.4;
+    stroke-width: 2;
     stroke-linecap: round;
     stroke-linejoin: round;
 }
@@ -185,53 +147,56 @@ button.string-dot {
     max-width: 22rem;
 }
 
-.meter {
-    margin-top: var(--space-2);
-}
-
+/* 얇은 선 위에 눈금, 정확 구간(연한 초록 띠), 지금 위치(막대). */
 .track {
     position: relative;
-    height: 16px;
-    border: var(--border-width) solid var(--color-border);
-    border-radius: var(--radius-pill);
-    background: var(--color-bg);
+    height: 22px;
+}
+
+.track::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 0;
+    right: 0;
+    height: 2px;
+    margin-top: -1px;
+    background: var(--color-border);
 }
 
 .zone {
     position: absolute;
-    top: calc(-1 * var(--border-width));
-    bottom: calc(-1 * var(--border-width));
-    min-width: 10px;
-    border: var(--border-width) solid var(--color-success);
-    border-radius: var(--radius-pill);
+    top: 5px;
+    bottom: 5px;
+    min-width: 8px;
+    border-radius: 3px;
     background: var(--color-success-soft);
-    box-sizing: border-box;
-    transform: translateX(0);
 }
 
 .tick {
     position: absolute;
-    top: -6px;
-    bottom: -6px;
-    width: var(--border-width);
-    margin-left: calc(-0.5 * var(--border-width));
-    background: var(--color-border);
+    top: 6px;
+    bottom: 6px;
+    width: 2px;
+    margin-left: -1px;
+    border-radius: 1px;
+    background: var(--color-border-strong);
 }
 
 .tick.center {
-    background: var(--color-text-muted);
+    top: 0;
+    bottom: 0;
+    background: var(--color-ink);
 }
 
 .needle {
     position: absolute;
-    top: 50%;
-    width: 26px;
-    height: 26px;
-    margin: -13px 0 0 -13px;
-    border: 3px solid var(--color-surface);
-    border-radius: 50%;
-    background: var(--color-text);
-    box-shadow: var(--shadow-knob);
+    top: 0;
+    width: 6px;
+    height: 22px;
+    margin-left: -3px;
+    border-radius: 3px;
+    background: var(--color-danger);
     transition: left 0.08s linear;
 }
 
@@ -248,9 +213,8 @@ button.string-dot {
 
 .trace-plot {
     position: relative;
-    height: 4.5rem;
-    border: var(--border-width) solid var(--color-border);
-    border-radius: var(--radius-md);
+    height: 3rem;
+    border-radius: var(--radius-sm);
     background: var(--color-bg);
     overflow: hidden;
 }
@@ -267,15 +231,15 @@ button.string-dot {
 
 .trace-center {
     stroke: var(--color-success);
-    stroke-width: 1.5;
-    stroke-dasharray: 4 4;
+    stroke-width: 1;
+    stroke-dasharray: 3 4;
     vector-effect: non-scaling-stroke;
 }
 
 .trace-line {
     fill: none;
-    stroke: var(--color-text);
-    stroke-width: 3;
+    stroke: var(--color-ink);
+    stroke-width: 2;
     stroke-linecap: round;
     stroke-linejoin: round;
     vector-effect: non-scaling-stroke;
@@ -284,12 +248,11 @@ button.string-dot {
 .trace-dot {
     position: absolute;
     right: 0;
-    width: 12px;
-    height: 12px;
-    margin-top: -6px;
-    border: var(--border-width) solid var(--color-surface);
+    width: 10px;
+    height: 10px;
+    margin-top: -5px;
     border-radius: 50%;
-    background: var(--color-text);
+    background: var(--color-ink);
 }
 
 .trace-dot.in-tune {
@@ -298,8 +261,8 @@ button.string-dot {
 
 .hz {
     margin: 0;
-    font-size: 1.05rem;
-    font-weight: 600;
+    font-size: 1rem;
+    font-weight: 700;
 }
 
 .hz small {
@@ -310,14 +273,21 @@ button.string-dot {
 
 .actions {
     display: flex;
-    flex-direction: column;
-    align-items: center;
     gap: var(--space-2);
+}
+
+.actions .btn {
+    flex: 1;
+    padding: 0 var(--space-2);
+    background: var(--color-surface);
+    color: var(--color-text);
+    font-weight: 700;
 }
 
 .reference {
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     gap: var(--space-2);
 }
 
@@ -338,13 +308,17 @@ button.string-dot {
         min-width: 0;
     }
 
-    .string-row,
     .actions {
         display: none;
     }
 
     .meter-card {
+        gap: var(--space-3);
         padding: var(--space-5);
+    }
+
+    .trace-plot {
+        height: 4rem;
     }
 
     .note {
@@ -360,69 +334,46 @@ button.string-dot {
         min-width: 0;
     }
 
-    .panel-head {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
+    .string-panel h2 {
+        margin: var(--space-2) var(--space-1) 0;
+        color: var(--color-text-muted);
+        font-size: 0.8125rem;
     }
 
-    .panel-head h2 {
-        margin: 0;
-        font-size: 1.1rem;
-    }
-
-    .panel-head .chip {
-        font-family: var(--font-heading);
-    }
-
+    /* 현 한 줄이 통째로 기준음 듣기 버튼이다. */
     .string-item {
         display: flex;
         align-items: center;
-        gap: var(--space-2);
-        padding: var(--space-2) var(--space-3);
-        border: var(--border-width) solid var(--color-border);
+        gap: var(--space-3);
+        min-height: var(--touch-target-lg);
+        padding: 0 var(--space-4);
+        border: 0;
         border-radius: var(--radius-md);
         background: var(--color-surface);
-    }
-
-    .string-item.selected {
-        border-color: var(--color-text);
-    }
-
-    .string-pick {
-        display: flex;
-        flex: 1;
-        align-items: center;
-        gap: var(--space-3);
-        min-width: 0;
-        min-height: var(--touch-target);
-        padding: 0;
-        border: 0;
-        background: none;
-        color: inherit;
         text-align: left;
         cursor: pointer;
     }
 
-    .string-pick .string-dot {
-        width: 36px;
-        height: 36px;
-        font-size: 1rem;
+    .string-item:active {
+        background: var(--color-fill);
     }
 
     .string-name {
-        font-size: 1.25rem;
+        font-size: 1.1875rem;
+        font-weight: 700;
     }
 
     .string-hz {
+        flex: 1;
         color: var(--color-text-muted);
         font-size: 0.8rem;
         font-weight: 500;
     }
 
-    .listen {
-        flex: none;
-        width: var(--touch-target);
+    .string-panel > .quiz-quit {
+        align-self: stretch;
+        background: var(--color-surface);
+        color: var(--color-text);
     }
 }
 

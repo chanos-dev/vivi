@@ -24,6 +24,7 @@ src/Vivi/            Blazor WASM 앱 (UI, JS interop, 브라우저 API)
   Routes.cs          링크용 라우트 상수
 src/Vivi.Core/       순수 C# 도메인 (음, 주파수, 포지션, 퀴즈, 튜너 판정). 브라우저 의존성 금지
 tests/Vivi.Core.Tests/  Vivi.Core 단위 테스트 (xUnit)
+tools/               개발용 스크립트 (서체 추리기)
 ```
 
 ## 컨벤션
@@ -60,7 +61,7 @@ tests/Vivi.Core.Tests/  Vivi.Core 단위 테스트 (xUnit)
   - "소리 켬/끔"(`AppSettings.FingerboardSound`)은 점을 누를 때의 소리만 끈다. 듣기 버튼은 꺼져 있어도 소리를 낸다.
 - **조표(`KeySignature`):** `Fifths`가 양수면 ♯ 개수, 음수면 ♭ 개수(−7~7), 0이면 조표 없음. 화면에는 장조 이름으로 적는다(`MusicText.KeyName`).
   - `Fingerboard.GetKeyPlacements`가 조표에 맞는 손가락 자리를 준다. 음 이름은 조표의 표기 그대로다(C♯장조의 E♯도 바꾸지 않는다).
-  - 지판 지도는 조표를 고르면 그 조의 음을 채운 점(손가락 번호)으로, 나머지를 빈 점으로 그린다(`NeckMarker.Build(position, key)`). 고른 조표는 `AppSettings.FingerboardKeyFifths`에 저장한다.
+  - 지판 지도는 조표를 고르면 그 조의 음을 채운 점(먹색, 손가락 번호)으로, 나머지를 빈 점으로 그린다(`NeckMarker.Build(position, key)`). 고른 조표는 `AppSettings.FingerboardKeyFifths`에 저장한다.
   - 조표 선택은 `<KeySignaturePicker />`: 도구 줄의 버튼 + `<dialog>`(작은 화면은 아래 시트, 720px 이상은 버튼 아래 창).
     창 안에는 ♯·♭이 붙는 순서 띠(`KeySignature.OrderOf`)를 보여 주고 고른 조표의 개수만큼 칠한다. 음 이름은 C D E 글자로 적는다.
 - **오선보(`Vivi.Core/Notation/TrebleStaff`):** 자리(step)는 맨 아래 줄 E4 = 0부터 줄·칸마다 1씩. 짝수는 줄, 홀수는 칸, 덧줄은 `LedgerLineSteps`.
@@ -81,67 +82,73 @@ tests/Vivi.Core.Tests/  Vivi.Core 단위 테스트 (xUnit)
 
 - **흐름:** 마이크 → `wwwroot/audio/pitch-detector.worklet.js`(AudioWorklet, MPM으로 기본 주파수 검출) → `Tuner.razor.js`(중앙값으로 고르고 80ms마다 Hz만 전달) → `Tuner.OnPitch` → `TunerReading`.
 - `TunerReading`: 들린 Hz를 목표 음과 비교한 결과(목표 음, 센트, `ETunerState` InTune/Low/High).
-  - 자동(`Nearest`)은 가장 가까운 평균율 음이 목표이고, 현 고정(`ForString`)은 그 현의 개방현이 목표다(많이 풀린 줄용).
-- **흐름 그래프**는 .NET을 거치지 않고 `Tuner.razor.js`가 검출값을 모두 모아 화면 주사율에 맞춰 그린다(`attachTrace`, `setTarget`). 초당 12번인 .NET 렌더링으로 그리면 끊겨 보인다. 음 이름, 상태 문구, 미터 바늘은 .NET이 그린다.
+  - 화면은 자동(`Nearest`, 가장 가까운 평균율 음이 목표)만 쓴다. 현을 골라 고정하는 기능은 뺐다(2026-12-24). `ForString`은 Core에만 남아 있다.
+- **흐름 그래프**는 .NET을 거치지 않고 `Tuner.razor.js`가 검출값을 모두 모아 화면 주사율에 맞춰 그린다(`attachTrace`). 초당 12번인 .NET 렌더링으로 그리면 끊겨 보인다. 음 이름, 상태 문구, 미터 바늘은 .NET이 그린다.
 - **정확 구간:** `TunerTolerance`(기본 ±10센트, 옵션 10 / 5 / 2). 설정 화면에서 고르고 `AppSettings.TunerToleranceCents`에 저장한다. 쓰기 전에 `Normalize`.
 - **화면(시안 A4):** 큰 음 이름, 상태 문구(색 + 아이콘 + 문구), −50~+50센트 가로 미터, 최근 5초 흐름 그래프, Hz.
-  - 작은 화면은 현 칩 한 줄(자동 / G D A E)과 기준음 듣기 버튼, 넓은 화면은 오른쪽에 현 목록(목표 Hz, 기준음 듣기).
+  - 작은 화면은 가장 가까운 현의 기준음 듣기 버튼, 넓은 화면은 오른쪽에 현별 기준음 목록(목표 Hz, 누르면 기준음).
 - 마이크는 "튜너 시작"을 눌러야 켜고, 화면을 떠나거나 멈추면 끈다. 통화용 보정(울림 제거, 잡음 억제, 자동 음량)은 끈다.
 - 합성음(`wwwroot/js/tone.js`)은 지판 지도의 자리 소리와 튜너의 기준음이 함께 쓴다.
 
 ## 디자인 / 스타일 컨벤션
 
-브랜드 = 시안 5 **Doremi**: 경쾌함, 게임처럼 즐기는 연습, 성취감 (2026-11-18 확정. 이전의 Rosin+Etude 결정을 대체한다).
-시안과 디자인 시스템 보드: https://claude.ai/artifact/7ZAQydgzUCMkVykC4KLzaF
+브랜드 = **Plain(차분한 안)**: 색을 줄이고 정보의 위계로 정리한다 (2026-12-24 확정. 이전의 Doremi 결정을 대체한다).
+KRDS(정부 디지털 서비스 UI/UX 가이드)의 원칙(빠르고 간단하게, 쉽게 이해되게, 색만으로 뜻을 전하지 않기)과 국내 앱의 익숙한 패턴(회색 배경 위 흰 카드, 목록 줄, 아래 시트)을 따른다.
+시안 보드: https://claude.ai/artifact/7ZAQydgzUCMkVykC4KLzaF ("전체 화면 다시 짜기 · 차분한 안", "로고 시안 4종")
 
 - **CSS:** 직접 작성한 CSS만 쓰고 UI 라이브러리는 쓰지 않는다.
-  - 전역 디자인 토큰과 공용 클래스(`.btn`, `.btn-primary`, `.chip`, `.num`, `.tone-g/d/a/e`)는 `wwwroot/css/app.css`에 둔다.
+  - 전역 디자인 토큰과 공용 클래스는 `wwwroot/css/app.css`에 둔다: `.btn`, `.btn-primary`, `.btn-icon`, `.chip`, `.segmented`, `.card`, `.group-title`, `.num`, `.string-dot-g/d/a/e`.
   - 컴포넌트 전용 스타일은 CSS isolation(`Foo.razor.css`)으로 쓴다. 자식 컴포넌트를 꾸밀 때는 `::deep`.
 - **토큰만 사용:** 색상, 간격, 모서리, 테두리, 터치 영역에 hex나 px 값을 직접 쓰지 않는다. `--color-*`, `--string-*`, `--space-*`, `--radius-*`, `--border-width`, `--touch-target*` 토큰을 쓴다. 새 색은 `:root` 토큰으로 추가한다.
-- **색상:**
+- **색상:** 화면의 대부분은 회색 배경과 흰 면이다. 강조색은 하나뿐이고, 누를 수 있는 것과 선택된 것에만 쓴다.
 
-  | 토큰 | 라이트 | 용도 |
+  | 토큰 | 값 | 용도 |
   |---|---|---|
-  | `--color-bg` / `--color-surface` | `#FFF8F0` / `#FFFFFF` | 페이지 배경 / 카드·탭바 |
-  | `--color-text` | Ink `#2A2540` | 본문 |
-  | `--color-accent` | Violet `#5B3FE0` | 링크, 활성 탭, 선택 상태 |
-  | `--color-primary` | Ink `#2A2540` | 주요 버튼(`.btn-primary`, 아래 그림자로 눌리는 느낌) |
-  | `--color-inverse-*` | Ink 바탕 | 연속 연습일, 오늘의 연습 같은 강조 카드 |
-  | `--color-star` | `#FFD166` | 별·성취 장식 전용 |
-  | `--color-success` / `--color-danger` | | 정확·통과 / 벗어남·실패. 색만으로 구분하지 않고 텍스트·아이콘을 함께 쓴다 |
+  | `--color-bg` / `--color-surface` | `#F4F5F7` / `#FFFFFF` | 페이지 배경 / 카드·시트·탭바 |
+  | `--color-fill` | `#ECEEF1` | 보조 버튼, 구획 선택의 바탕, 아이콘 바탕 |
+  | `--color-text` / `--color-text-muted` | `#1B1D1F` / `#5A6470` | 본문·제목 / 설명 |
+  | `--color-text-hint` | `#8A949E` | 장식·아이콘 전용. 본문 글자에는 쓰지 않는다(대비 부족) |
+  | `--color-ink` | `#333D4B` | 글자가 아닌 진한 면: 지판의 점, 그래프 선, 조표 순서 띠 |
+  | `--color-accent` (+ `-soft`, `-strong`) | 파랑 `#2563EB` | 주요 버튼, 선택 상태, 활성 탭, 고른 점 |
+  | `--color-success` / `--color-danger` | `#0A7D4F` / `#C9321F` | 정확·정답 / 벗어남·오답. 색만으로 구분하지 않고 아이콘·문구를 함께 쓴다 |
+  | `--color-star` | 강조색 | 별. 빈 별은 `--color-star-empty` |
 
-- **현 색상(핵심 규칙):** G·D·A·E 현마다 고유 색이 있다. 지판 지도, 운지 퀴즈, 튜너의 현 선택 등 **현을 나타낼 때는 항상 이 색을 쓴다.**
+- **현 색상(핵심 규칙):** G·D·A·E 현마다 고유 색이 있지만 **작은 점과 줄에만 쓴다.** 면으로 넓게 칠하지 않는다.
 
-  | 현 | 면(`--string-x`) | 면 위 텍스트(`-on`) | 흰 바탕 위 텍스트(`-text`) |
-  |---|---|---|---|
-  | G | `#8B6CFF` 보라 | `#1E1640` | `#3F27B5` |
-  | D | `#2BB5A0` 청록 | `#0D2E29` | `#0D5C50` |
-  | A | `#FF9A3C` 주황 | `#3A1D04` | `#9A4A0C` |
-  | E | `#FF6B9A` 분홍 | `#3D0B1C` | `#A3214D` |
+  | 현 | 점·줄(`--string-x`) | 흰 바탕 위 글자(`-text`) |
+  |---|---|---|
+  | G | `#6C63D9` | `#4A42B8` |
+  | D | `#1F9E8A` | `#0F6E60` |
+  | A | `#D9822B` | `#9A5410` |
+  | E | `#D9577E` | `#A8325A` |
 
-  - 현 색 면 위의 글자는 흰색이 아니라 `-on`(어두운 색)을 쓴다. 대비 때문이다.
-  - 면 자체를 텍스트 색으로 쓰지 않는다. 텍스트에는 `-text`를 쓴다.
-  - 홈의 기능 카드(`FeatureCard Tone="g"` 등)도 이 톤을 빌려 쓴다.
-- **서체:**
-  - `--font-heading` = Jua: 제목, 버튼, 카드 제목. 단일 굵기라 `font-weight`를 지정하지 않는다.
-  - `--font-body` = 고운돋움: 본문과 설명.
-  - `--font-latin` = Fredoka: 워드마크, 음 이름(A4), Hz, 센트, 손가락 번호, 레벨, 통계 숫자. `.num` 클래스를 쓴다.
-  - Fredoka에는 ♯/♭ 글자가 없다. 음 이름은 문자열로 출력하지 말고 `<PitchLabel />`(임시표는 `<AccidentalMark />` SVG)로 그린다.
-  - 폰트는 CDN에서 받지 않고 앱에 넣는다: `wwwroot/fonts/*.woff2`, `app.css` 맨 위의 `@font-face`. 네트워크 없이 쓰는 것이 기본 사용 환경이기 때문이다.
-    - 필요한 글자만 추린 파일이다(Fredoka: 라틴 + wght 400~700 가변, Jua·고운돋움: 라틴 + 한글 전체 + 기본 문장부호). 만드는 방법은 `docs/fonts.md`.
+  - 현을 나타내는 곳(현 선택 버튼, 운지 문구, 지판의 현 이름)에는 글자 앞에 8px 점(`.string-dot-g` 등)을 둔다. 버튼이 선택되면 테두리·글자는 강조색이고 점만 현 색으로 남는다.
+  - 지판의 줄은 현 색, 점은 `--color-ink`(채운 점)와 흰색(빈 점), 고른 점만 강조색이다.
+  - 면 자체를 글자색으로 쓰지 않는다. 글자에는 `-text`를 쓴다.
+- **서체:** `--font-body` = **Vivi Sans** 하나만 쓴다(Pretendard에서 필요한 글자만 추린 가변 서체, 굵기 100~900).
+  - 위계는 굵기와 크기로 만든다: 화면 제목 22px/700, 카드 제목 15~19px/700, 본문 16px/400~600, 설명 13~14px, 묶음 제목 13px/700.
+  - 숫자(Hz, 센트, 손가락 번호, 통계)는 `.num`으로 자리 폭을 맞춘다(`tabular-nums`).
+  - 서체 파일에 ♯/♭ 글자가 없다. 음 이름은 문자열로 출력하지 말고 `<PitchLabel />`(임시표는 `<AccidentalMark />` SVG)로 그린다.
+  - 폰트는 CDN에서 받지 않고 앱에 넣는다: `wwwroot/fonts/ViviSans.woff2`, `app.css` 맨 위의 `@font-face`. 네트워크 없이 쓰는 것이 기본 사용 환경이기 때문이다.
+    - 한글은 자주 쓰는 2,350자와 앱 소스에 나오는 글자만 들어 있다. 화면 문구를 바꿨으면 `tools/subset-font.py`로 다시 만든다(`docs/fonts.md`).
     - 외부 URL의 폰트·스타일·스크립트를 추가하지 않는다. 라이선스 전문은 `docs/licenses/`.
-- **워드마크:** `<Wordmark />` 컴포넌트를 쓴다. Fredoka Bold 소문자 `vivi`이고, 글자마다 G·D·A·E 색을 순서대로 입힌다. 텍스트로 쓸 때도 항상 소문자 `vivi`로 쓴다.
-- **앱 아이콘:** Cream 바탕에 G현 보라 둥근 `v`(Fredoka Bold, 패스로 변환)와 A현 주황 마침표. 원본, 대안, 생성 방법은 `docs/brand/`에 있다.
+- **워드마크:** `<Wordmark />` 컴포넌트를 쓴다. 굵은 선으로 그린 소문자 `vivi`(SVG, 글꼴 없음)이고 i의 점만 강조색이다. 텍스트로 쓸 때도 항상 소문자 `vivi`로 쓴다.
+- **앱 아이콘(로고 D안 "바늘"):** 파우더 블루(`#C4D3EA`) 바탕에 먹색 `v`, 그 가운데 위에 강조색 점. 튜너 바늘이 정확한 자리에 온 모양이다. 라이트·다크 모드용을 따로 두지 않고 한 장만 쓴다. 원본과 생성 방법은 `docs/brand/`에 있다.
 - **형태:**
-  - 크게 둥근 모서리: `--radius-md` 18px, `--radius-lg` 24px, 버튼과 칩은 `--radius-pill`.
-  - 테두리는 2px(`--border-width`).
-  - 주요 버튼은 아래쪽 그림자가 있고, 누르면 그만큼 내려간다.
-  - 그라데이션과 이모지는 쓰지 않는다. 별·체크 같은 아이콘은 인라인 SVG(선 굵기 2.4, 둥근 끝)로 그린다.
+  - 모서리: `--radius-sm` 8px(버튼, 칩, 입력), `--radius-md` 12px(카드), `--radius-lg` 16px(시트, 창). `--radius-pill`은 원·스위치·진행 막대에만 쓴다.
+  - 카드는 테두리 없이 흰 면으로 구분한다(회색 배경 위). 테두리(`--border-width` 1px)는 칩·입력과 목록 줄 사이 구분선에 쓴다.
+  - 버튼은 평평하다: 주요 버튼(`.btn-primary`)은 강조색 면, 보조 버튼(`.btn`)은 회색 면. 그림자는 화면 위에 뜬 것(`--shadow-float`)과 구획 선택의 고른 칸에만 쓴다.
+  - 둘 중 하나를 고르는 것은 구획 선택(`.segmented` 안에 `.chip`), 여럿 중 고르는 것은 칩 줄이다.
+  - 그라데이션과 이모지는 쓰지 않는다. 아이콘은 인라인 SVG(선 굵기 2, 둥근 끝)로 그린다.
   - 아이콘만 있는 버튼(스테퍼 −/+ 등)은 글자 대신 SVG(`<StepIcon />` 등)를 넣고 `.btn-icon`으로 가운데 정렬한다. 글꼴 글리프는 버튼 가운데에 맞지 않는다.
-- **게임 요소:** 레벨, 별, 연속 연습일 같은 성취 표현을 적극적으로 쓴다. 다만 숫자는 과장 없이 실제 기록만 보여준다.
-- **테마:** Cream 라이트 단일 테마다. 기기가 다크 모드여도 따라가지 않는다(`color-scheme: light`). `prefers-color-scheme: dark` 스타일을 추가하지 않는다.
+- **화면 구성:**
+  - 화면 제목은 `<PageHeader />`. 탭바에 없는 화면(지판 지도, 퀴즈 등)은 `Back`을 줘서 홈으로 가는 화살표를 둔다.
+  - 홈은 목록형이다: 묶음 제목(`.group-title`) + 흰 카드 안의 줄(`<FeatureCard />`: 아이콘, 제목, 설명, 화살표). 아직 없는 기능은 `Soon`으로 "준비 중" 배지를 단다.
+  - 설정처럼 값을 고르는 화면은 묶음마다 흰 카드 하나: 제목, 설명 문장, 조작부.
+- **성취 표현:** 별과 연속 정답은 남기되 장식을 줄인다. 숫자는 과장 없이 실제 기록만 보여준다.
+- **테마:** 라이트 단일 테마다. 기기가 다크 모드여도 따라가지 않는다(`color-scheme: light`). `prefers-color-scheme: dark` 스타일을 추가하지 않는다.
 - **사용성:**
-  - 터치 영역은 최소 44px, 주요 동작은 56px. 텍스트 대비는 4.5:1 이상.
+  - 터치 영역은 최소 44px, 주요 동작은 52px(`--touch-target-lg`). 텍스트 대비는 4.5:1 이상.
   - 가장 좁은 화면(320px)에서도 확인한다.
   - 넓은 화면(720px 이상 = `--content-max-width`, 태블릿·가로 모드)에서는 그림과 정보를 나란히 놓는다. 예: 지판 지도는 지판 왼쪽, 정보 카드 오른쪽.
   - 한글은 단어 단위로 줄바꿈한다(전역 `word-break: keep-all`).
@@ -153,9 +160,9 @@ tests/Vivi.Core.Tests/  Vivi.Core 단위 테스트 (xUnit)
 - iOS에서 Web Audio 소리는 무음 스위치를 켜면 나지 않는다. 소리를 내기 전에 `navigator.audioSession.type = 'playback'`으로 바꾼다(`wwwroot/js/tone.js`). 마이크를 함께 쓰는 튜너는 `'play-and-record'`를 쓰고, 그동안에는 `tone.js`가 값을 바꾸지 않는다. 메트로놈 등 소리를 내는 기능에 똑같이 적용한다.
 - 마이크는 HTTPS(또는 localhost)에서만 동작한다. 실제 기기 테스트는 GitHub Pages 배포본으로 한다.
 - 서비스 워커가 자산을 캐시하므로 배포 후 앱을 완전히 닫았다 열어야 새 버전이 반영된다.
-- **로딩 화면:** `index.html`의 `.vivi-loader`(시안 D, 통통 튀는 워드마크)다.
+- **로딩 화면:** `index.html`의 `.vivi-loader`(흰 바탕에 워드마크와 얇은 진행 막대)다.
   - Blazor가 `#app`을 렌더링하면 자동으로 사라진다.
-  - 글자는 Fredoka Bold 글리프를 SVG 패스로 넣어 웹폰트 없이 그린다.
+  - 워드마크는 선으로 그린 SVG라 웹폰트 없이 보인다.
   - 진행률은 `--blazor-load-percentage`와 `--blazor-load-percentage-text` CSS 변수로만 표시한다(JS 없음).
   - `prefers-reduced-motion`이면 애니메이션을 멈춘다.
 - **스크롤 구조:** `body`는 스크롤하지 않는다. `MainLayout`의 `.app-shell`이 화면을 채우고 `.app-main`만 스크롤하며, 탭바는 그 아래 칸이다(`position: fixed`를 쓰지 않는다. 모바일에서 스크롤·튕김 때 탭바가 밀리거나 사라진다).

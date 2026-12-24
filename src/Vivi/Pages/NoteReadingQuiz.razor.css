@@ -1,7 +1,4 @@
 .accidentals {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--space-2);
     margin-bottom: var(--space-3);
 }
 
@@ -9,7 +6,6 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    min-height: var(--touch-target-lg);
     font-size: 1rem;
 }
 
@@ -24,17 +20,15 @@
     min-height: var(--touch-target-lg);
     padding: 0;
     border: var(--border-width) solid var(--color-border);
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-sm);
     background: var(--color-surface);
-    box-shadow: 0 var(--press-depth) 0 var(--color-border);
-    font-size: 1.6rem;
-    font-weight: 600;
+    font-size: 1.25rem;
+    font-weight: 700;
     cursor: pointer;
 }
 
 .letter:active:not(:disabled) {
-    transform: translateY(var(--press-depth));
-    box-shadow: none;
+    background: var(--color-fill);
 }
 
 .letter:disabled {

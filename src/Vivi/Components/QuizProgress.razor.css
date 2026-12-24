@@ -8,8 +8,9 @@
 .count {
     flex: none;
     min-width: 3.2em;
-    font-size: 1.05rem;
-    font-weight: 600;
+    color: var(--color-text-muted);
+    font-size: 0.875rem;
+    font-weight: 700;
 }
 
 .count.endless {
@@ -21,6 +22,7 @@
 .tally {
     flex: 1;
     color: var(--color-text-muted);
+    font-size: 0.875rem;
     text-align: center;
 }
 
@@ -31,7 +33,7 @@
 
 .bar {
     flex: 1;
-    height: 10px;
+    height: 6px;
     border-radius: var(--radius-pill);
     background: var(--color-border);
     overflow: hidden;
@@ -49,10 +51,11 @@
     flex: none;
     align-items: center;
     gap: var(--space-1);
+    justify-content: flex-end;
     min-width: 3em;
     color: var(--color-text-muted);
-    font-size: 1.05rem;
-    font-weight: 600;
+    font-size: 0.875rem;
+    font-weight: 700;
 }
 
 .streak.hot {
@@ -60,6 +63,6 @@
 }
 
 .streak ::deep .star {
-    width: 22px;
-    height: 22px;
+    width: 18px;
+    height: 18px;
 }

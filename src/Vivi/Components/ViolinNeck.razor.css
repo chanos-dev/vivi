@@ -13,19 +13,21 @@
     height: 36px;
 }
 
+/* 현 이름: 글자 앞의 작은 점만 현 색이다. */
 .string-head {
     position: absolute;
     top: 0;
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 30px;
+    gap: 5px;
+    min-width: 40px;
     height: 30px;
-    padding: 0;
+    padding: 0 var(--space-2);
     border: 0;
-    border-radius: 50%;
-    font-family: var(--font-latin);
-    font-size: 1rem;
+    border-radius: var(--radius-sm);
+    background: none;
+    font-size: 0.9375rem;
     font-weight: 700;
     line-height: 1;
     transform: translateX(-50%);
@@ -39,12 +41,20 @@
     inset: -8px -2px -6px;
 }
 
+.head-dot {
+    flex: none;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+}
+
 .string-head:active {
-    transform: translateX(-50%) scale(0.9);
+    background: var(--color-fill);
 }
 
 .string-head.selected {
-    box-shadow: 0 0 0 2px var(--color-bg), 0 0 0 4px var(--color-text);
+    background: var(--color-accent-soft);
+    color: var(--color-accent);
 }
 
 .neck {
@@ -61,21 +71,24 @@
 }
 
 .board {
-    fill: var(--color-inverse-bg);
+    fill: var(--color-surface);
 }
 
 .nut {
-    fill: var(--color-bg);
-    stroke: var(--color-border);
-    stroke-width: 1;
+    fill: var(--color-ink);
+}
+
+/* 줄만 현 색으로 긋는다. 점은 색을 쓰지 않는다. */
+.string {
+    stroke-width: 2;
+    opacity: 0.6;
     vector-effect: non-scaling-stroke;
 }
 
-.string {
-    stroke: var(--color-inverse-muted);
-    stroke-width: 1.6;
-    vector-effect: non-scaling-stroke;
-}
+.string.g { stroke: var(--string-g); }
+.string.d { stroke: var(--string-d); }
+.string.a { stroke: var(--string-a); }
+.string.e { stroke: var(--string-e); }
 
 .marker {
     position: absolute;
@@ -96,7 +109,6 @@
     align-items: center;
     justify-content: center;
     border-radius: 50%;
-    font-family: var(--font-latin);
     font-weight: 700;
     line-height: 1;
     transition: transform 0.1s ease;
@@ -106,35 +118,34 @@
     transform: scale(0.9);
 }
 
+/* 채운 점: 손가락 번호(또는 음 이름). */
 .primary .dot {
-    width: 34px;
-    height: 34px;
-    font-size: 1.05rem;
+    width: 32px;
+    height: 32px;
+    background: var(--color-ink);
+    color: var(--color-on-ink);
+    font-size: 0.9375rem;
 }
 
+/* 빈 점: 조표 밖의 자리, 낮게·높게 짚는 자리. */
 .variant .dot {
     width: 18px;
     height: 18px;
-    border: 3px solid;
-    background: var(--color-inverse-bg);
+    border: 2px solid var(--color-border-strong);
+    background: var(--color-surface);
 }
 
-.primary.g .dot { background: var(--string-g); color: var(--string-g-on); }
-.primary.d .dot { background: var(--string-d); color: var(--string-d-on); }
-.primary.a .dot { background: var(--string-a); color: var(--string-a-on); }
-.primary.e .dot { background: var(--string-e); color: var(--string-e-on); }
-.variant.g .dot { border-color: var(--string-g); }
-.variant.d .dot { border-color: var(--string-d); }
-.variant.a .dot { border-color: var(--string-a); }
-.variant.e .dot { border-color: var(--string-e); }
+.string-head.g .head-dot { background: var(--string-g); }
+.string-head.d .head-dot { background: var(--string-d); }
+.string-head.a .head-dot { background: var(--string-a); }
+.string-head.e .head-dot { background: var(--string-e); }
 
-.string-head.g { background: var(--string-g); color: var(--string-g-on); }
-.string-head.d { background: var(--string-d); color: var(--string-d-on); }
-.string-head.a { background: var(--string-a); color: var(--string-a-on); }
-.string-head.e { background: var(--string-e); color: var(--string-e-on); }
-
+/* 고른 점만 강조색이다. */
 .selected .dot {
-    box-shadow: 0 0 0 3px var(--color-inverse-bg), 0 0 0 6px var(--color-surface);
+    border-color: var(--color-accent);
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+    box-shadow: 0 0 0 4px var(--color-accent-soft);
 }
 
 .primary .dot ::deep .pitch-label {

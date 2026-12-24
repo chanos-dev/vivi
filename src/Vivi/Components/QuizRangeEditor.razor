@@ -10,8 +10,8 @@
                 <button type="button" class="string-toggle @MusicText.ToneKey(s) @(on ? "on" : null)"
                         aria-pressed="@(on ? "true" : "false")" aria-label="@MusicText.StringName(s)"
                         @onclick="() => ToggleStringAsync(s)">
+                    <span class="dot string-dot-@MusicText.ToneKey(s)" aria-hidden="true"></span>
                     <span class="num">@s</span>
-                    <svg class="check" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
                 </button>
             }
         </div>
