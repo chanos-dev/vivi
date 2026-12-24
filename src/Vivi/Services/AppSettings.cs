@@ -18,6 +18,9 @@ public sealed record AppSettings
     /// <summary>운지 퀴즈의 출제 범위.</summary>
     public QuizRange FingeringRange { get; init; } = QuizRange.Default;
 
+    /// <summary>롱톤 판정의 출제 범위.</summary>
+    public QuizRange LongToneRange { get; init; } = QuizRange.Default;
+
     /// <summary>튜너의 정확 구간(±센트). 쓰기 전에 <see cref="TunerTolerance.Normalize"/>.</summary>
     public int TunerToleranceCents { get; init; } = TunerTolerance.DefaultCents;
 

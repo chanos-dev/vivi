@@ -10,10 +10,22 @@ namespace Vivi.Core.Tuning;
 /// <param name="State">허용 오차로 판정한 상태.</param>
 public readonly record struct TunerReading(double Hz, Pitch Target, double TargetHz, double Cents, ETunerState State)
 {
-    /// <summary>화면에 쓰는 정수 센트(크기). 반올림해서 0이어도 구간 밖이면 1로 올린다.</summary>
-    public int DisplayCents => State == ETunerState.InTune
-        ? (int)Math.Round(Math.Abs(Cents), MidpointRounding.AwayFromZero)
-        : Math.Max(1, (int)Math.Round(Math.Abs(Cents), MidpointRounding.AwayFromZero));
+    /// <summary>판정에 쓴 정확 구간(±센트).</summary>
+    public int ToleranceCents { get; init; }
+
+    /// <summary>화면에 쓰는 정수 센트(크기). <see cref="DisplayCentsOf"/> 참고.</summary>
+    public int DisplayCents => DisplayCentsOf(Cents, ToleranceCents);
+
+    /// <summary>
+    /// 화면에 쓰는 정수 센트(크기). 반올림하되, 구간 밖인데 반올림한 값이 구간 안으로 보이면 구간보다 1 크게 적는다.
+    /// 예: 정확 구간이 ±2센트일 때 2.4센트는 "2센트 높아요"가 아니라 "3센트 높아요". 롱톤 판정도 쓴다.
+    /// </summary>
+    public static int DisplayCentsOf(double cents, int toleranceCents)
+    {
+        var size = Math.Abs(cents);
+        var rounded = (int)Math.Round(size, MidpointRounding.AwayFromZero);
+        return size > toleranceCents ? Math.Max(rounded, toleranceCents + 1) : rounded;
+    }
 
     /// <summary>
     /// 자동: 들린 소리에 가장 가까운 평균율 음이 목표다(편차는 ±50센트 안).
@@ -36,7 +48,7 @@ public readonly record struct TunerReading(double Hz, Pitch Target, double Targe
         var state = Math.Abs(cents) <= toleranceCents
             ? ETunerState.InTune
             : cents < 0 ? ETunerState.Low : ETunerState.High;
-        return new TunerReading(hz, target, targetHz, cents, state);
+        return new TunerReading(hz, target, targetHz, cents, state) { ToleranceCents = toleranceCents };
     }
 
     /// <summary>들린 소리에 가장 가까운 개방현(기준음 듣기의 기본 현을 정할 때 쓴다).</summary>

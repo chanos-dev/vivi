@@ -63,20 +63,7 @@ else
                     <p class="status idle"><span>소리를 기다리는 중이에요</span></p>
                 }
 
-                <div class="meter" aria-hidden="true">
-                    <div class="track">
-                        <span class="zone" style="left: @Pct(50 - tolerance * MeterScale); width: @Pct(tolerance * 2 * MeterScale)"></span>
-                        @foreach (var tick in Ticks)
-                        {
-                            <span class="tick @(tick == 0 ? "center" : null)" style="left: @Pct(50 + tick * MeterScale)"></span>
-                        }
-                        @if (shown is { } m)
-                        {
-                            <span class="needle @StateClass(m.State)" style="left: @Pct(50 + Math.Clamp(m.Cents, -MeterRange, MeterRange) * MeterScale)"></span>
-                        }
-                    </div>
-                    <div class="scale num"><span>낮음 −50</span><span>0</span><span>+50 높음</span></div>
-                </div>
+                <CentsMeter Cents="shown?.Cents" Tolerance="tolerance" />
 
                 <div class="trace" aria-hidden="true">
                     <div class="trace-plot">
@@ -131,11 +118,8 @@ else
 }
 
 @code {
-    /// <summary>미터가 보여 주는 범위(±센트).</summary>
-    private const double MeterRange = 50;
-
-    /// <summary>1센트가 미터 폭의 몇 %인지. 양 끝에 점이 들어갈 여유를 둔다.</summary>
-    private const double MeterScale = 0.92;
+    /// <summary>흐름 그래프가 보여 주는 범위(±센트). 미터와 같다.</summary>
+    private const double MeterRange = CentsMeter.Range;
 
     private const int TraceSeconds = 5;
     private const double TraceHeight = 40;
@@ -145,8 +129,6 @@ else
 
     /// <summary>소리가 끊긴 뒤 이만큼은 마지막 값을 그대로 보여 준다.</summary>
     private static readonly TimeSpan HoldAfterSilence = TimeSpan.FromSeconds(1.2);
-
-    private static readonly int[] Ticks = [-50, -25, 0, 25, 50];
 
     private readonly Stopwatch clock = Stopwatch.StartNew();
 
@@ -162,6 +144,7 @@ else
     private ElementReference traceDot;
     private string? error;
     private IJSObjectReference? module;
+    private int moduleRetries;
     private DotNetObjectReference<Tuner>? self;
 
     protected override void OnInitialized()
@@ -194,8 +177,26 @@ else
         }
     }
 
-    private async Task<IJSObjectReference> GetModuleAsync() =>
-        module ??= await JS.InvokeAsync<IJSObjectReference>("import", "./Pages/Tuner.razor.js");
+    private async Task<IJSObjectReference> GetModuleAsync()
+    {
+        if (module is not null)
+        {
+            return module;
+        }
+
+        // 브라우저는 한 번 실패한 모듈 주소를 기억해 같은 주소로는 다시 받지 않는다.
+        // 다시 시도할 때는 주소 뒤에 값을 붙여 새로 받게 한다.
+        var path = "./Pages/Tuner.razor.js" + (moduleRetries > 0 ? $"?retry={moduleRetries}" : null);
+        try
+        {
+            return module = await JS.InvokeAsync<IJSObjectReference>("import", path);
+        }
+        catch (JSException)
+        {
+            moduleRetries++;
+            throw;
+        }
+    }
 
     private async Task StartAsync()
     {
@@ -224,7 +225,8 @@ else
         }
         catch (JSException)
         {
-            error = ErrorText("unsupported");
+            // 스크립트를 못 불러왔거나 시작하다 실패했다. 다시 누르면 처음부터 다시 시도한다.
+            error = ErrorText("load");
         }
         finally
         {
@@ -301,12 +303,11 @@ else
         "denied" => "마이크 사용이 허용되지 않았어요. 브라우저나 기기 설정에서 마이크를 허용한 뒤 다시 눌러 주세요.",
         "insecure" => "이 주소에서는 마이크를 쓸 수 없어요. 마이크는 HTTPS 주소에서만 동작해요.",
         "unavailable" => "마이크를 찾지 못했어요. 마이크가 연결되어 있는지 확인해 주세요.",
+        "load" => "필요한 파일을 불러오지 못했어요. 잠시 뒤에 다시 눌러 주세요.",
         _ => "이 브라우저에서는 튜너를 쓸 수 없어요.",
     };
 
     private static string Num(double value) => value.ToString("0.##", CultureInfo.InvariantCulture);
-
-    private static string Pct(double value) => Num(value) + "%";
 
     public async ValueTask DisposeAsync()
     {

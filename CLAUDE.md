@@ -22,7 +22,7 @@ src/Vivi/            Blazor WASM 앱 (UI, JS interop, 브라우저 API)
   Services/          앱 서비스 (설정, 저장소, 오디오 등)
   wwwroot/           정적 자산, PWA manifest, 서비스 워커, 공용 JS(`js/`), AudioWorklet(`audio/`)
   Routes.cs          링크용 라우트 상수
-src/Vivi.Core/       순수 C# 도메인 (음, 주파수, 포지션, 퀴즈, 튜너 판정). 브라우저 의존성 금지
+src/Vivi.Core/       순수 C# 도메인 (음, 주파수, 포지션, 퀴즈, 튜너 판정, 롱톤 판정). 브라우저 의존성 금지
 tests/Vivi.Core.Tests/  Vivi.Core 단위 테스트 (xUnit)
 tools/               개발용 스크립트 (서체 추리기)
 ```
@@ -42,6 +42,7 @@ tools/               개발용 스크립트 (서체 추리기)
 - 패키지 버전은 `Directory.Packages.props`(Central Package Management)에서만 관리한다.
 - JS interop:
   - 컴포넌트 전용 JS는 collocated 모듈(`Foo.razor.js`)로 둔다.
+  - 모듈을 불러오다 실패하면 다음 시도에는 주소 뒤에 `?retry=N`을 붙인다(브라우저가 실패한 모듈 주소를 기억해 같은 주소로는 다시 받지 않는다). `Tuner`, `BowCheck`의 `GetModuleAsync` 참고.
   - 고빈도 오디오 처리(음 높이 검출, 메트로놈 스케줄링)는 JS의 Web Audio/AudioWorklet에서 처리한다. C#에는 결과값만 넘긴다.
 
 ## 음악 도메인 규칙 (`Vivi.Core/Music`)
@@ -80,15 +81,35 @@ tools/               개발용 스크립트 (서체 추리기)
 
 ## 튜너 (`Vivi.Core/Tuning`, `Pages/Tuner.razor`)
 
-- **흐름:** 마이크 → `wwwroot/audio/pitch-detector.worklet.js`(AudioWorklet, MPM으로 기본 주파수 검출) → `Tuner.razor.js`(중앙값으로 고르고 80ms마다 Hz만 전달) → `Tuner.OnPitch` → `TunerReading`.
+- **흐름:** 마이크 → `wwwroot/audio/pitch-detector.worklet.js`(AudioWorklet, MPM으로 기본 주파수 검출) → `wwwroot/js/pitch-input.js`(중앙값으로 고르고 80ms마다 Hz만 전달. 롱톤 판정과 공용) → `Tuner.OnPitch` → `TunerReading`.
 - `TunerReading`: 들린 Hz를 목표 음과 비교한 결과(목표 음, 센트, `ETunerState` InTune/Low/High).
   - 화면은 자동(`Nearest`, 가장 가까운 평균율 음이 목표)만 쓴다. 현을 골라 고정하는 기능은 뺐다(2026-12-24). `ForString`은 Core에만 남아 있다.
 - **흐름 그래프**는 .NET을 거치지 않고 `Tuner.razor.js`가 검출값을 모두 모아 화면 주사율에 맞춰 그린다(`attachTrace`). 초당 12번인 .NET 렌더링으로 그리면 끊겨 보인다. 음 이름, 상태 문구, 미터 바늘은 .NET이 그린다.
+- **단위 표기(튜너·롱톤 판정 공통):** 판정 문구와 미터 눈금은 센트로 적는다(같은 Hz 차이도 음 높이에 따라 어긋난 정도가 다르다). Hz는 "449.0 Hz · 목표 443.0 Hz"처럼 참고로만 적는다.
+  - 화면의 정수 센트는 `TunerReading.DisplayCentsOf`: 구간 밖인 값을 구간 안의 숫자로 적지 않는다(±2센트일 때 2.4센트 → "3센트").
+  - 눈금(±50센트)을 넘으면 막대 대신 끝에 바깥을 가리키는 화살표를 그린다.
 - **정확 구간:** `TunerTolerance`(기본 ±10센트, 옵션 10 / 5 / 2). 설정 화면에서 고르고 `AppSettings.TunerToleranceCents`에 저장한다. 쓰기 전에 `Normalize`.
 - **화면(시안 A4):** 큰 음 이름, 상태 문구(색 + 아이콘 + 문구), −50~+50센트 가로 미터, 최근 5초 흐름 그래프, Hz.
   - 작은 화면은 가장 가까운 현의 기준음 듣기 버튼, 넓은 화면은 오른쪽에 현별 기준음 목록(목표 Hz, 누르면 기준음).
 - 마이크는 "튜너 시작"을 눌러야 켜고, 화면을 떠나거나 멈추면 끈다. 통화용 보정(울림 제거, 잡음 억제, 자동 음량)은 끈다.
 - 합성음(`wwwroot/js/tone.js`)은 지판 지도의 자리 소리와 튜너의 기준음이 함께 쓴다.
+
+## 롱톤 판정 (`Vivi.Core/Practice`, `Pages/BowCheck.razor`)
+
+- **방식:** 퀴즈처럼 범위(`AppSettings.LongToneRange`) 안의 음을 무작위로 오선보에 보여 준다. 그 음을 짚어 정확 구간 안에서 3초 동안 끊김 없이 켜면 통과하고 다음 음으로 간다.
+  - 같은 음을 여러 자리에서 짚을 수 있으므로(E5 = E현 개방 = A현 1포지션 4번) 문제마다 운지 하나를 골라 "A현 · 1포지션에서 켜세요"처럼 현과 포지션을 함께 제시한다(`LongToneSession.CurrentFingering`, `MusicText.FingeringPlace`). 소리로는 어느 자리인지 알 수 없으므로 안내일 뿐 판정에는 쓰지 않는다. 손가락 번호는 "운지 보기"에서 보여 준다.
+  - 틀림은 없다. 통과와 건너뜀만 있고 별은 주지 않는다. 결과에는 통과 수, 건너뜀, 평균 걸린 시간, 다시 센 횟수, 오래 걸린 음을 보여 준다.
+  - 모드(10문제 / 무한)는 퀴즈와 같은 `AppSettings.QuizEndless`, 정확 구간은 튜너와 같은 `AppSettings.TunerToleranceCents`를 쓴다.
+- `LongToneReading`: 들린 Hz를 목표 음과 비교한다. 옥타브까지 같아야 목표 음이다. 다른 음이면 몇 반음 떨어졌는지(`SemitonesOff`)와 들린 음 이름을 준다.
+- `LongToneHold`: 유지 시간을 센다. 정확 구간을 벗어나거나 소리가 끊기면 0부터 다시 센다.
+  - 0.2초(`DefaultGrace`) 이하의 벗어남은 봐준다(검출값이 한순간 튀는 것).
+  - 0.5초 넘게 세다가 끊긴 것만 "다시 센 횟수"에 넣는다.
+- `LongToneSession`: 한 판. 문제는 `QuizRound`와 같은 규칙으로 뽑고, 문제마다 `LongToneAttempt`(통과 여부, 걸린 시간, 다시 센 횟수)를 모은다.
+- **화면:** 오선보, 상태 문구(색 + 아이콘 + 문구), 들리는 음, 센트 미터(`<CentsMeter />`, 튜너와 공용), 들리는 Hz와 목표 Hz, 1초마다 한 칸씩 차는 유지 시간 칸.
+  - 문제 화면에는 음 이름을 보여 주지 않는다(악보 읽기를 겸한다). 통과하면 음 이름과 운지를 보여 주고 2.5초 뒤 자동으로 넘어간다.
+  - 막혔을 때를 위해 "운지 보기"와 "건너뛰기"를 둔다.
+  - 문제를 푸는 동안에는 화면 제목의 설명 줄을 뺀다. 320×568에서도 유지 시간 칸까지 스크롤 없이 보여야 한다.
+- 마이크 입력은 `wwwroot/js/pitch-input.js`(튜너와 공용)가 맡는다. 시작 버튼을 눌러야 켜고, 판이 끝나거나 화면을 떠나면 끈다.
 
 ## 디자인 / 스타일 컨벤션
 

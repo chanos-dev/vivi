@@ -68,6 +68,20 @@ public class TunerReadingTests
     }
 
     [Theory]
+    [InlineData(2.4, 2, 3)]    // 구간(±2) 밖인데 "2센트"로 보이면 안 된다
+    [InlineData(-2.4, 2, 3)]
+    [InlineData(1.6, 2, 2)]    // 구간 안은 반올림
+    [InlineData(10.2, 10, 11)]
+    [InlineData(-18.3, 10, 18)]  // 구간에서 먼 값은 그냥 반올림
+    [InlineData(-18.6, 10, 19)]
+    public void DisplayCents_NeverShowsAnOutOfZoneValueAsInsideTheZone(double cents, int tolerance, int expected)
+    {
+        var reading = TunerReading.For(440 * Math.Pow(2, cents / 1200), Pitch.Parse("A4"), A440, tolerance);
+
+        Assert.Equal(expected, reading.DisplayCents);
+    }
+
+    [Theory]
     [InlineData(190, EViolinString.G)]
     [InlineData(300, EViolinString.D)]
     [InlineData(437, EViolinString.A)]

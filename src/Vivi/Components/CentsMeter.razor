@@ -1,0 +1,43 @@
+@using System.Globalization
+@* 센트 미터: −50~+50센트 가로 눈금, 정확 구간(연한 초록 띠), 지금 위치(막대). 튜너와 롱톤 판정이 함께 쓴다. *@
+<div class="meter" aria-hidden="true">
+    <div class="track">
+        <span class="zone" style="left: @Pct(50 - Tolerance * Scale); width: @Pct(Tolerance * 2 * Scale)"></span>
+        @foreach (var tick in Ticks)
+        {
+            <span class="tick @(tick == 0 ? "center" : null)" style="left: @Pct(50 + tick * Scale)"></span>
+        }
+        @if (Cents is { } cents && Math.Abs(cents) > Range)
+        {
+            @* 눈금 밖(반음 넘게 벗어남): 막대 대신 끝에서 바깥을 가리키는 화살표. *@
+            <svg class="beyond @(cents < 0 ? "low" : "high")" viewBox="0 0 24 24">
+                <path d="@(cents < 0 ? "M12 6l-6 6 6 6M19 6l-6 6 6 6" : "M12 6l6 6-6 6M5 6l6 6-6 6")" />
+            </svg>
+        }
+        else if (Cents is { } inside)
+        {
+            <span class="needle @(Math.Abs(inside) <= Tolerance ? "in-tune" : null)" style="left: @Pct(50 + inside * Scale)"></span>
+        }
+    </div>
+    <div class="scale num"><span>낮음 −50센트</span><span>0</span><span>+50센트 높음</span></div>
+</div>
+
+@code {
+    /// <summary>미터가 보여 주는 범위(±센트). 반음은 100센트라, 다른 음을 켜면 이 범위를 넘는다(끝에 화살표로 표시).</summary>
+    public const double Range = 50;
+
+    /// <summary>1센트가 미터 폭의 몇 %인지. 양 끝에 막대가 들어갈 여유를 둔다.</summary>
+    private const double Scale = 0.92;
+
+    private static readonly int[] Ticks = [-50, -25, 0, 25, 50];
+
+    /// <summary>목표보다 몇 센트 높은지. 소리가 없으면 null(막대를 숨긴다).</summary>
+    [Parameter, EditorRequired]
+    public double? Cents { get; set; }
+
+    /// <summary>정확 구간(±센트).</summary>
+    [Parameter, EditorRequired]
+    public int Tolerance { get; set; }
+
+    private static string Pct(double value) => value.ToString("0.##", CultureInfo.InvariantCulture) + "%";
+}

@@ -138,70 +138,12 @@
     stroke-linejoin: round;
 }
 
-.meter,
 .trace {
     display: flex;
     flex-direction: column;
     gap: var(--space-2);
     width: 100%;
     max-width: 22rem;
-}
-
-/* 얇은 선 위에 눈금, 정확 구간(연한 초록 띠), 지금 위치(막대). */
-.track {
-    position: relative;
-    height: 22px;
-}
-
-.track::before {
-    content: "";
-    position: absolute;
-    top: 50%;
-    left: 0;
-    right: 0;
-    height: 2px;
-    margin-top: -1px;
-    background: var(--color-border);
-}
-
-.zone {
-    position: absolute;
-    top: 5px;
-    bottom: 5px;
-    min-width: 8px;
-    border-radius: 3px;
-    background: var(--color-success-soft);
-}
-
-.tick {
-    position: absolute;
-    top: 6px;
-    bottom: 6px;
-    width: 2px;
-    margin-left: -1px;
-    border-radius: 1px;
-    background: var(--color-border-strong);
-}
-
-.tick.center {
-    top: 0;
-    bottom: 0;
-    background: var(--color-ink);
-}
-
-.needle {
-    position: absolute;
-    top: 0;
-    width: 6px;
-    height: 22px;
-    margin-left: -3px;
-    border-radius: 3px;
-    background: var(--color-danger);
-    transition: left 0.08s linear;
-}
-
-.needle.in-tune {
-    background: var(--color-success);
 }
 
 .scale {
@@ -374,11 +316,5 @@
         align-self: stretch;
         background: var(--color-surface);
         color: var(--color-text);
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .needle {
-        transition: none;
     }
 }

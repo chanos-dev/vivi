@@ -2,7 +2,8 @@
 @{
     var noteStep = Pitch is { } p ? TrebleStaff.StepOf(p) : (int?)null;
     var top = Math.Max(Math.Max(MaxStep, ClefTopStep), noteStep ?? int.MinValue) + Padding;
-    var bottom = Math.Min(Math.Min(MinStep, ClefBottomStep), noteStep ?? int.MaxValue) - Padding;
+    // 가장 낮은 음에 붙는 임시표(♯은 음표 아래로 1.4칸)가 그림 밖으로 나가 아래 글자와 겹치지 않게 한다.
+    var bottom = Math.Min(Math.Min(MinStep, noteStep ?? int.MaxValue) - AccidentalDrop, ClefBottomStep - Padding);
     var height = (top - bottom) * StepUnits;
     double Y(int step) => (top - step) * StepUnits;
 }
@@ -47,6 +48,9 @@
     private const int ClefTopStep = 11;
     private const int ClefBottomStep = -4;
     private const int Padding = 1;
+
+    /// <summary>임시표가 음표 아래로 내려오는 만큼 비워 두는 자리 수.</summary>
+    private const int AccidentalDrop = 3;
 
     /// <summary>그릴 음. null이면 빈 오선보.</summary>
     [Parameter]

@@ -11,7 +11,7 @@
             <InfinityIcon />무한
         </button>
     </div>
-    <p class="hint">@(Endless ? "끝내기를 누를 때까지 계속 나와요." : "한 판을 풀면 별로 결과를 알려드려요.")</p>
+    <p class="hint">@(Endless ? "끝내기를 누를 때까지 계속 나와요." : RoundHint)</p>
 </section>
 
 @code {
@@ -20,6 +20,10 @@
 
     [Parameter]
     public EventCallback<bool> EndlessChanged { get; set; }
+
+    /// <summary>정해진 한 판을 골랐을 때의 설명.</summary>
+    [Parameter]
+    public string RoundHint { get; set; } = "한 판을 풀면 별로 결과를 알려드려요.";
 
     private Task SetAsync(bool value) => value == Endless ? Task.CompletedTask : EndlessChanged.InvokeAsync(value);
 }

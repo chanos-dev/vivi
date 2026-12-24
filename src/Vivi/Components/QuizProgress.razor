@@ -11,12 +11,15 @@
     {
         @* 무한 모드: 끝이 없으므로 진행 바 대신 지금까지의 정답 수를 보여 준다. *@
         <span class="count num endless" aria-label="무한 모드 @(Index + 1)번째">@(Index + 1) / <InfinityIcon /></span>
-        <span class="tally">정답 <span class="num">@Correct</span> / <span class="num">@Index</span></span>
+        <span class="tally">@TallyLabel <span class="num">@Correct</span> / <span class="num">@Index</span></span>
     }
-    <span class="streak @(Streak >= 3 ? "hot" : null)" aria-label="연속 정답 @(Streak)개">
-        <StarIcon Filled="Streak > 0" />
-        <span class="num">@Streak</span>
-    </span>
+    @if (ShowStreak)
+    {
+        <span class="streak @(Streak >= 3 ? "hot" : null)" aria-label="연속 정답 @(Streak)개">
+            <StarIcon Filled="Streak > 0" />
+            <span class="num">@Streak</span>
+        </span>
+    }
 </div>
 
 @code {
@@ -34,4 +37,12 @@
 
     [Parameter]
     public int Streak { get; set; }
+
+    /// <summary>연속 정답 표시를 보일지. 정답·오답이 없는 연습(롱톤 판정)에서는 끈다.</summary>
+    [Parameter]
+    public bool ShowStreak { get; set; } = true;
+
+    /// <summary>무한 모드에서 세는 것의 이름.</summary>
+    [Parameter]
+    public string TallyLabel { get; set; } = "정답";
 }

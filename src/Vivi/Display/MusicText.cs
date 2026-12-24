@@ -17,6 +17,12 @@ public static class MusicText
             ? $"{StringName(fingering.String)} 개방"
             : $"{StringName(fingering.String)} · {PositionName(fingering.Position!.Value)} · {FingerName(fingering.Finger)}";
 
+    /// <summary>어느 현, 몇 포지션인지만(손가락 번호 없이). 예: "E현 개방", "A현 · 1포지션".</summary>
+    public static string FingeringPlace(Fingering fingering) =>
+        fingering.IsOpenString
+            ? $"{StringName(fingering.String)} 개방"
+            : $"{StringName(fingering.String)} · {PositionName(fingering.Position!.Value)}";
+
     /// <summary>예: "D장조", "B♭장조". 조표가 없으면 "C장조".</summary>
     public static string KeyName(KeySignature key)
     {
