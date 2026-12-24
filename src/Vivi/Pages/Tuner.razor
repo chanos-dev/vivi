@@ -1,7 +1,376 @@
 @page "/tuner"
+@using System.Diagnostics
+@using System.Globalization
+@implements IAsyncDisposable
+@inject SettingsService SettingsService
+@inject IJSRuntime JS
 
 <PageTitle>튜너 · Vivi</PageTitle>
 
-<PageHeader Title="튜너" Subtitle="실시간 음 높이와 센트 편차" />
+<PageHeader Title="튜너" Subtitle="@($"기준음 A4 = {concertPitch.A4Hz:0.#} Hz · 정확 구간 {tolerance}센트 이내")" />
 
-<ComingSoon Phase="3" Description="마이크로 소리를 받아 현재 음과 기준음 대비 편차를 보여줍니다." />
+@if (!listening)
+{
+    <section class="start-card">
+        <span class="start-icon"><MicIcon /></span>
+        <h2>마이크로 소리를 들어요</h2>
+        <p>시작을 누르면 마이크를 켜요.<br />소리는 기기 안에서만 쓰고 저장하지 않아요.</p>
+    </section>
+
+    @if (error is not null)
+    {
+        <p class="error" role="alert"><FeedbackIcon State="EAnswerState.Wrong" /><span>@error</span></p>
+    }
+
+    <button type="button" class="btn btn-primary start" disabled="@starting" @onclick="StartAsync">
+        <MicIcon /><span>@(starting ? "마이크를 켜는 중…" : "튜너 시작")</span>
+    </button>
+}
+else
+{
+    var shown = reading;
+    var referenceString = fixedString ?? heardString;
+
+    @* 작은 화면: 현 칩 한 줄 + 미터 카드 + 기준음 버튼. 넓은 화면(720px 이상): 미터 카드 왼쪽, 현 목록 오른쪽. *@
+    <div class="tuner">
+        <div class="main">
+            <div class="string-row" role="radiogroup" aria-label="맞출 현">
+                <button type="button" role="radio" aria-checked="@(fixedString is null ? "true" : "false")"
+                        class="chip auto @(fixedString is null ? "selected" : null)" @onclick="() => SelectString(null)">자동</button>
+                @foreach (var violinString in EViolinStringExtensions.All)
+                {
+                    var s = violinString;
+                    <button type="button" role="radio" aria-checked="@(fixedString == s ? "true" : "false")"
+                            aria-label="@MusicText.StringName(s)"
+                            class="string-dot @MusicText.ToneKey(s) @(fixedString == s ? "selected" : null)"
+                            @onclick="() => SelectString(s)">@s</button>
+                }
+            </div>
+
+            <section class="meter-card" aria-label="음정">
+                <div class="note @(shown is null ? "waiting" : null)">
+                    @if (shown is { } r)
+                    {
+                        <PitchLabel Pitch="r.Target" />
+                    }
+                    else if (fixedString is { } waitingFor)
+                    {
+                        <PitchLabel Pitch="waitingFor.OpenPitch()" />
+                    }
+                    else
+                    {
+                        <span class="dash" aria-hidden="true"></span>
+                    }
+                </div>
+
+                @if (shown is { } current)
+                {
+                    <p class="status @StateClass(current.State)">
+                        @StatusIcon(current.State)
+                        @if (current.State == ETunerState.InTune)
+                        {
+                            <span>정확해요</span>
+                        }
+                        else
+                        {
+                            <span><span class="num">@current.DisplayCents</span>센트 @(current.State == ETunerState.Low ? "낮아요" : "높아요")</span>
+                        }
+                    </p>
+                }
+                else
+                {
+                    <p class="status idle"><span>@(fixedString is { } f ? $"{MusicText.StringName(f)}을 켜 보세요" : "소리를 기다리는 중이에요")</span></p>
+                }
+
+                <div class="meter" aria-hidden="true">
+                    <div class="track">
+                        <span class="zone" style="left: @Pct(50 - tolerance * MeterScale); width: @Pct(tolerance * 2 * MeterScale)"></span>
+                        @foreach (var tick in Ticks)
+                        {
+                            <span class="tick @(tick == 0 ? "center" : null)" style="left: @Pct(50 + tick * MeterScale)"></span>
+                        }
+                        @if (shown is { } m)
+                        {
+                            <span class="needle @StateClass(m.State)" style="left: @Pct(50 + Math.Clamp(m.Cents, -MeterRange, MeterRange) * MeterScale)"></span>
+                        }
+                    </div>
+                    <div class="scale num"><span>낮음 −50</span><span>0</span><span>+50 높음</span></div>
+                </div>
+
+                <div class="trace" aria-hidden="true">
+                    <div class="trace-plot">
+                        <svg @ref="traceSvg" viewBox="0 0 100 @TraceHeight" preserveAspectRatio="none">
+                            <rect class="trace-zone" x="0" y="@Num(TraceY(tolerance))" width="100" height="@Num(TraceY(-tolerance) - TraceY(tolerance))" />
+                            <line class="trace-center" x1="0" y1="@Num(TraceY(0))" x2="100" y2="@Num(TraceY(0))" />
+                            @* 선과 점의 위치는 JS가 화면 주사율에 맞춰 그린다(Tuner.razor.js의 drawTrace). *@
+                            <path class="trace-line" />
+                        </svg>
+                        <span @ref="traceDot" class="trace-dot @(shown is { } t ? StateClass(t.State) : "off")" hidden></span>
+                    </div>
+                    <div class="scale"><span><span class="num">@TraceSeconds</span>초 전</span><span>지금</span></div>
+                </div>
+
+                <p class="hz num">
+                    @if (shown is { } h)
+                    {
+                        <span>@h.Hz.ToString("0.0") Hz</span><small> · 목표 @h.TargetHz.ToString("0.0") Hz</small>
+                    }
+                    else
+                    {
+                        <small>&nbsp;</small>
+                    }
+                </p>
+            </section>
+
+            <div class="actions">
+                <button type="button" class="btn reference" @onclick="() => PlayReferenceAsync(referenceString)">
+                    <SpeakerIcon /><span>@MusicText.StringName(referenceString) 기준음 듣기</span>
+                </button>
+                <button type="button" class="btn quiz-quit" @onclick="StopAsync">멈추기</button>
+            </div>
+        </div>
+
+        <aside class="string-panel" aria-label="현 고르기">
+            <div class="panel-head">
+                <h2>현 고르기</h2>
+                <button type="button" class="chip @(fixedString is null ? "selected" : null)"
+                        aria-pressed="@(fixedString is null ? "true" : "false")" @onclick="() => SelectString(null)">자동</button>
+            </div>
+            @foreach (var violinString in EViolinStringExtensions.All)
+            {
+                var s = violinString;
+                <div class="string-item @(fixedString == s ? "selected" : null)">
+                    <button type="button" class="string-pick" aria-pressed="@(fixedString == s ? "true" : "false")"
+                            aria-label="@MusicText.StringName(s) 고정" @onclick="() => SelectString(s)">
+                        <span class="string-dot @MusicText.ToneKey(s)" aria-hidden="true">@s</span>
+                        <span class="string-name"><PitchLabel Pitch="s.OpenPitch()" /></span>
+                        <span class="string-hz num">@concertPitch.FrequencyOf(s.OpenPitch()).ToString("0.0") Hz</span>
+                    </button>
+                    <button type="button" class="btn btn-icon listen" aria-label="@MusicText.StringName(s) 기준음 듣기"
+                            @onclick="() => PlayReferenceAsync(s)"><SpeakerIcon /></button>
+                </div>
+            }
+            <button type="button" class="btn quiz-quit" @onclick="StopAsync">멈추기</button>
+        </aside>
+    </div>
+}
+
+@code {
+    /// <summary>미터가 보여 주는 범위(±센트).</summary>
+    private const double MeterRange = 50;
+
+    /// <summary>1센트가 미터 폭의 몇 %인지. 양 끝에 점이 들어갈 여유를 둔다.</summary>
+    private const double MeterScale = 0.92;
+
+    private const int TraceSeconds = 5;
+    private const double TraceHeight = 40;
+
+    /// <summary>흐름 그래프 위아래 여백(viewBox 단위). 선이 테두리에 붙지 않게 한다.</summary>
+    private const double TracePadding = 3;
+
+    /// <summary>소리가 끊긴 뒤 이만큼은 마지막 값을 그대로 보여 준다.</summary>
+    private static readonly TimeSpan HoldAfterSilence = TimeSpan.FromSeconds(1.2);
+
+    private static readonly int[] Ticks = [-50, -25, 0, 25, 50];
+
+    private readonly Stopwatch clock = Stopwatch.StartNew();
+
+    private ConcertPitch concertPitch = ConcertPitch.Default;
+    private int tolerance = TunerTolerance.DefaultCents;
+    private EViolinString? fixedString;
+    private EViolinString heardString = EViolinString.A;
+    private TunerReading? reading;
+    private TimeSpan lastHeard;
+    private bool listening;
+    private bool starting;
+    private bool traceAttached;
+    private ElementReference traceSvg;
+    private ElementReference traceDot;
+    private string? error;
+    private IJSObjectReference? module;
+    private DotNetObjectReference<Tuner>? self;
+
+    protected override void OnInitialized()
+    {
+        concertPitch = SettingsService.Current.ConcertPitch;
+        tolerance = TunerTolerance.Normalize(SettingsService.Current.TunerToleranceCents);
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            // 시작 버튼을 누른 입력 안에서 바로 마이크를 켤 수 있게 모듈을 미리 불러 둔다.
+            // 여기서 실패해도 화면은 그대로 둔다. 시작을 누르면 안내 문구가 나온다.
+            try
+            {
+                await GetModuleAsync();
+            }
+            catch (JSException)
+            {
+            }
+        }
+
+        if (listening && !traceAttached && module is not null)
+        {
+            // 듣는 화면이 그려진 뒤에야 그래프 요소가 생긴다.
+            traceAttached = true;
+            await module.InvokeVoidAsync("attachTrace", traceSvg, traceDot,
+                new { seconds = TraceSeconds, range = MeterRange, height = TraceHeight, padding = TracePadding });
+            await SendTargetAsync();
+        }
+    }
+
+    /// <summary>그래프가 편차를 잴 기준(기준음, 고정한 현의 Hz)을 JS에 알린다.</summary>
+    private async Task SendTargetAsync()
+    {
+        if (module is not null)
+        {
+            double? fixedHz = fixedString is { } s ? concertPitch.FrequencyOf(s.OpenPitch()) : null;
+            await module.InvokeVoidAsync("setTarget", concertPitch.A4Hz, fixedHz);
+        }
+    }
+
+    private async Task<IJSObjectReference> GetModuleAsync() =>
+        module ??= await JS.InvokeAsync<IJSObjectReference>("import", "./Pages/Tuner.razor.js");
+
+    private async Task StartAsync()
+    {
+        if (starting)
+        {
+            return;
+        }
+
+        starting = true;
+        error = null;
+        try
+        {
+            var js = await GetModuleAsync();
+            self ??= DotNetObjectReference.Create(this);
+            var result = await js.InvokeAsync<string>("start", self);
+            if (result == "ok")
+            {
+                reading = null;
+                traceAttached = false;
+                listening = true;
+            }
+            else
+            {
+                error = ErrorText(result);
+            }
+        }
+        catch (JSException)
+        {
+            error = ErrorText("unsupported");
+        }
+        finally
+        {
+            starting = false;
+        }
+    }
+
+    private async Task StopAsync()
+    {
+        listening = false;
+        traceAttached = false;
+        reading = null;
+        if (module is not null)
+        {
+            await module.InvokeVoidAsync("stop");
+        }
+    }
+
+    /// <summary>JS가 초당 12번쯤 부른다. 소리가 없으면 null.</summary>
+    [JSInvokable]
+    public void OnPitch(double? hz)
+    {
+        if (!listening)
+        {
+            return;
+        }
+
+        var now = clock.Elapsed;
+        if (hz is { } value && double.IsFinite(value) && value > 0)
+        {
+            var next = fixedString is { } s
+                ? TunerReading.ForString(value, s, concertPitch, tolerance)
+                : TunerReading.Nearest(value, concertPitch, tolerance);
+
+            reading = next;
+            heardString = TunerReading.NearestString(value, concertPitch);
+            lastHeard = now;
+        }
+        else if (now - lastHeard > HoldAfterSilence)
+        {
+            reading = null;
+        }
+
+        StateHasChanged();
+    }
+
+    private async Task SelectString(EViolinString? violinString)
+    {
+        fixedString = violinString;
+        reading = null;
+        await SendTargetAsync();
+    }
+
+    private async Task PlayReferenceAsync(EViolinString violinString)
+    {
+        try
+        {
+            var js = await GetModuleAsync();
+            await js.InvokeVoidAsync("playTone", concertPitch.FrequencyOf(violinString.OpenPitch()));
+        }
+        catch (JSException)
+        {
+            // 기준음을 못 내도 튜너는 계속 쓴다.
+        }
+    }
+
+    private static double TraceY(double cents) =>
+        TraceHeight / 2 - Math.Clamp(cents, -MeterRange, MeterRange) / MeterRange * (TraceHeight / 2 - TracePadding);
+
+    private static string StateClass(ETunerState state) => state == ETunerState.InTune ? "in-tune" : "off";
+
+    private static RenderFragment StatusIcon(ETunerState state) => __builder =>
+    {
+        var path = state switch
+        {
+            ETunerState.InTune => "M5 12.5l4.5 4.5L19 7.5",
+            ETunerState.Low => "M12 19V5M6 11l6-6 6 6",   // 낮으면 올리라는 위쪽 화살표
+            _ => "M12 5v14M6 13l6 6 6-6",
+        };
+        <svg class="status-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="@path" /></svg>
+    };
+
+    private static string ErrorText(string reason) => reason switch
+    {
+        "denied" => "마이크 사용이 허용되지 않았어요. 브라우저나 기기 설정에서 마이크를 허용한 뒤 다시 눌러 주세요.",
+        "insecure" => "이 주소에서는 마이크를 쓸 수 없어요. 마이크는 HTTPS 주소에서만 동작해요.",
+        "unavailable" => "마이크를 찾지 못했어요. 마이크가 연결되어 있는지 확인해 주세요.",
+        _ => "이 브라우저에서는 튜너를 쓸 수 없어요.",
+    };
+
+    private static string Num(double value) => value.ToString("0.##", CultureInfo.InvariantCulture);
+
+    private static string Pct(double value) => Num(value) + "%";
+
+    public async ValueTask DisposeAsync()
+    {
+        listening = false;
+        try
+        {
+            if (module is not null)
+            {
+                await module.InvokeVoidAsync("dispose");
+                await module.DisposeAsync();
+            }
+        }
+        catch (JSDisconnectedException)
+        {
+        }
+
+        self?.Dispose();
+    }
+}

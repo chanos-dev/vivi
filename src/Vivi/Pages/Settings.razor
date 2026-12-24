@@ -28,14 +28,34 @@
     </div>
 </section>
 
+<section class="setting">
+    <div class="setting-head">
+        <h2>튜너 정확 구간</h2>
+        <p class="hint">목표 음에서 이만큼 벗어나도 정확으로 봐요. 숫자가 작을수록 엄격해요.</p>
+    </div>
+
+    <div class="presets tolerance" role="radiogroup" aria-label="튜너 정확 구간">
+        @foreach (var option in TunerTolerance.Options)
+        {
+            var o = option;
+            <button type="button" role="radio" aria-checked="@(o == tolerance ? "true" : "false")"
+                    class="chip @(o == tolerance ? "selected" : null)" @onclick="() => SetToleranceAsync(o)">
+                <span class="num">@o</span>센트
+            </button>
+        }
+    </div>
+</section>
+
 @code {
     private static readonly double[] Presets = [440, 441, 442, 443];
 
     private double a4Hz;
+    private int tolerance;
 
     protected override void OnInitialized()
     {
         a4Hz = SettingsService.Current.A4Hz;
+        tolerance = TunerTolerance.Normalize(SettingsService.Current.TunerToleranceCents);
     }
 
     private async Task SetA4Async(double value)
@@ -43,5 +63,11 @@
         var clamped = Math.Clamp(value, ConcertPitch.MinHz, ConcertPitch.MaxHz);
         a4Hz = clamped;
         await SettingsService.UpdateAsync(s => s with { A4Hz = clamped });
+    }
+
+    private async Task SetToleranceAsync(int value)
+    {
+        tolerance = value;
+        await SettingsService.UpdateAsync(s => s with { TunerToleranceCents = value });
     }
 }

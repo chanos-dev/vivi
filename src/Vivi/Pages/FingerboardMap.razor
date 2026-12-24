@@ -163,11 +163,18 @@
     /// <summary>그 자리의 음을 합성음으로 한 번 울린다. 높이는 기준음 설정을 따른다.</summary>
     private async Task PlayAsync(Pitch pitch)
     {
-        var js = await GetModuleAsync();
-        await js.InvokeVoidAsync("playTone", SettingsService.Current.ConcertPitch.FrequencyOf(pitch));
+        try
+        {
+            var js = await GetModuleAsync();
+            await js.InvokeVoidAsync("playTone", SettingsService.Current.ConcertPitch.FrequencyOf(pitch));
+        }
+        catch (JSException)
+        {
+            // 소리를 못 내도 자리 정보는 그대로 보여 준다.
+        }
     }
 
-    /// <summary>모듈을 처음 쓸 때 불러온다. 첫 렌더링에서 실패했더라도 다음에 다시 시도한다.</summary>
+    /// <summary>모듈을 처음 쓸 때 불러온다.</summary>
     private async Task<IJSObjectReference> GetModuleAsync()
     {
         if (module is null)
@@ -182,7 +189,17 @@
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         // 소리는 사용자 입력 안에서 시작해야 하므로 모듈을 미리 불러 둔다.
-        var js = await GetModuleAsync();
+        // 불러오지 못해도 지판과 정보 카드는 그대로 쓸 수 있게 둔다.
+        IJSObjectReference js;
+        try
+        {
+            js = await GetModuleAsync();
+        }
+        catch (JSException)
+        {
+            return;
+        }
+
         if (!revealPending)
         {
             return;

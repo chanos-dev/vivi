@@ -20,9 +20,9 @@ src/Vivi/            Blazor WASM 앱 (UI, JS interop, 브라우저 API)
   Layout/            MainLayout, 하단 탭바(NavMenu)
   Pages/             라우트 페이지 (@page)
   Services/          앱 서비스 (설정, 저장소, 오디오 등)
-  wwwroot/           정적 자산, PWA manifest, 서비스 워커
+  wwwroot/           정적 자산, PWA manifest, 서비스 워커, 공용 JS(`js/`), AudioWorklet(`audio/`)
   Routes.cs          링크용 라우트 상수
-src/Vivi.Core/       순수 C# 도메인 (음, 주파수, 포지션, 판정 로직). 브라우저 의존성 금지
+src/Vivi.Core/       순수 C# 도메인 (음, 주파수, 포지션, 퀴즈, 튜너 판정). 브라우저 의존성 금지
 tests/Vivi.Core.Tests/  Vivi.Core 단위 테스트 (xUnit)
 ```
 
@@ -54,7 +54,7 @@ tests/Vivi.Core.Tests/  Vivi.Core 단위 테스트 (xUnit)
   - 손 모양의 양 끝 자리는 이웃 글자로도 쓴다(모든 포지션): 낮은 1번 자리는 한 글자 아래의 ♯(G현 1포지션: A♭ = G♯), 높은 4번 자리는 한 글자 위의 ♭(G현 1포지션: D♯ = E♭). `GetFingerings`와 `GetPlacements`(지판 지도, 퀴즈 출제)가 같은 규칙을 쓴다.
   - 개방현은 `Finger` 0, `Position` null이다.
   - 운지 퀴즈는 `GetFingerings`가 돌려주는 어느 운지든 정답이다.
-- **자리 소리(지판 지도):** 점을 누르면 그 음을 합성음으로 한 번 울리고(`FingerboardMap.razor.js`의 `playTone`), 정보 카드의 듣기 버튼으로 다시 듣는다.
+- **자리 소리(지판 지도):** 점을 누르면 그 음을 합성음으로 한 번 울리고(`wwwroot/js/tone.js`의 `playTone`), 정보 카드의 듣기 버튼으로 다시 듣는다.
   - 높이는 `ConcertPitch.FrequencyOf`. 배음을 섞은 파형을 쓴다(사인파는 작은 스피커에서 G현의 낮은 음이 안 들린다).
   - 지판 위의 현 이름(G D A E)을 누르면 개방현을 고른다(`ViolinNeck`의 `SelectedOpen` / `OpenSelected`). 카드에는 "G현 개방"으로 적는다.
   - "소리 켬/끔"(`AppSettings.FingerboardSound`)은 점을 누를 때의 소리만 끈다. 듣기 버튼은 꺼져 있어도 소리를 낸다.
@@ -76,6 +76,18 @@ tests/Vivi.Core.Tests/  Vivi.Core 단위 테스트 (xUnit)
 - `QuizJudge`: 음 읽기는 글자 + 임시표가 표기와 같아야 정답(옥타브 무시). 운지는 `Fingerboard.CanPlay`.
 - 화면 공용 부품: `QuizRangeEditor`, `QuizModePicker`, `QuizProgress`, `QuizResult`, `FeedbackIcon`, `StarIcon`. 공용 스타일은 `app.css`의 `.quiz-*`.
 - 답 상태는 `EAnswerState`(Unanswered/Correct/Wrong). 정답·오답은 색과 함께 아이콘과 문구로도 알린다.
+
+## 튜너 (`Vivi.Core/Tuning`, `Pages/Tuner.razor`)
+
+- **흐름:** 마이크 → `wwwroot/audio/pitch-detector.worklet.js`(AudioWorklet, MPM으로 기본 주파수 검출) → `Tuner.razor.js`(중앙값으로 고르고 80ms마다 Hz만 전달) → `Tuner.OnPitch` → `TunerReading`.
+- `TunerReading`: 들린 Hz를 목표 음과 비교한 결과(목표 음, 센트, `ETunerState` InTune/Low/High).
+  - 자동(`Nearest`)은 가장 가까운 평균율 음이 목표이고, 현 고정(`ForString`)은 그 현의 개방현이 목표다(많이 풀린 줄용).
+- **흐름 그래프**는 .NET을 거치지 않고 `Tuner.razor.js`가 검출값을 모두 모아 화면 주사율에 맞춰 그린다(`attachTrace`, `setTarget`). 초당 12번인 .NET 렌더링으로 그리면 끊겨 보인다. 음 이름, 상태 문구, 미터 바늘은 .NET이 그린다.
+- **정확 구간:** `TunerTolerance`(기본 ±10센트, 옵션 10 / 5 / 2). 설정 화면에서 고르고 `AppSettings.TunerToleranceCents`에 저장한다. 쓰기 전에 `Normalize`.
+- **화면(시안 A4):** 큰 음 이름, 상태 문구(색 + 아이콘 + 문구), −50~+50센트 가로 미터, 최근 5초 흐름 그래프, Hz.
+  - 작은 화면은 현 칩 한 줄(자동 / G D A E)과 기준음 듣기 버튼, 넓은 화면은 오른쪽에 현 목록(목표 Hz, 기준음 듣기).
+- 마이크는 "튜너 시작"을 눌러야 켜고, 화면을 떠나거나 멈추면 끈다. 통화용 보정(울림 제거, 잡음 억제, 자동 음량)은 끈다.
+- 합성음(`wwwroot/js/tone.js`)은 지판 지도의 자리 소리와 튜너의 기준음이 함께 쓴다.
 
 ## 디자인 / 스타일 컨벤션
 
@@ -138,7 +150,7 @@ tests/Vivi.Core.Tests/  Vivi.Core 단위 테스트 (xUnit)
 ## PWA / 브라우저 주의점
 
 - AudioContext와 마이크는 반드시 사용자 입력(탭·클릭) 이벤트 안에서 시작한다(브라우저 자동재생 정책).
-- iOS에서 Web Audio 소리는 무음 스위치를 켜면 나지 않는다. 소리를 내기 전에 `navigator.audioSession.type = 'playback'`으로 바꾼다(`FingerboardMap.razor.js`). 메트로놈 등 소리를 내는 기능에 똑같이 적용한다.
+- iOS에서 Web Audio 소리는 무음 스위치를 켜면 나지 않는다. 소리를 내기 전에 `navigator.audioSession.type = 'playback'`으로 바꾼다(`wwwroot/js/tone.js`). 마이크를 함께 쓰는 튜너는 `'play-and-record'`를 쓰고, 그동안에는 `tone.js`가 값을 바꾸지 않는다. 메트로놈 등 소리를 내는 기능에 똑같이 적용한다.
 - 마이크는 HTTPS(또는 localhost)에서만 동작한다. 실제 기기 테스트는 GitHub Pages 배포본으로 한다.
 - 서비스 워커가 자산을 캐시하므로 배포 후 앱을 완전히 닫았다 열어야 새 버전이 반영된다.
 - **로딩 화면:** `index.html`의 `.vivi-loader`(시안 D, 통통 튀는 워드마크)다.

@@ -1,6 +1,7 @@
 using System.Text.Json.Serialization;
 using Vivi.Core.Music;
 using Vivi.Core.Quiz;
+using Vivi.Core.Tuning;
 
 namespace Vivi.Services;
 
@@ -16,6 +17,9 @@ public sealed record AppSettings
 
     /// <summary>운지 퀴즈의 출제 범위.</summary>
     public QuizRange FingeringRange { get; init; } = QuizRange.Default;
+
+    /// <summary>튜너의 정확 구간(±센트). 쓰기 전에 <see cref="TunerTolerance.Normalize"/>.</summary>
+    public int TunerToleranceCents { get; init; } = TunerTolerance.DefaultCents;
 
     /// <summary>퀴즈를 무한 모드(그만할 때까지 계속)로 할지. 음 읽기와 운지 퀴즈가 함께 쓴다.</summary>
     public bool QuizEndless { get; init; }
