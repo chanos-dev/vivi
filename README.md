@@ -1,26 +1,85 @@
-# Vivi 🎻
+<div align="center">
 
-바이올린 연습 도우미: 포지션별 음 위치, 오선보 음 읽기와 운지 퀴즈, 튜너, 메트로놈, 음감 훈련, 롱톤(지속음) 판정 기능을 제공하는 Blazor WebAssembly PWA입니다.
+<img src="docs/brand/app-icon.svg" width="112" height="112" alt="vivi 앱 아이콘">
 
-## 실행
+# vivi
 
-```bash
-dotnet watch --project src/Vivi
-```
+**바이올린 연습을 돕는 설치형 웹 앱**
 
-## 배포
+지판의 음 자리 익히기, 오선보 읽기와 운지 퀴즈, 튜너를 한곳에 모았습니다.<br>
+연습실에서 휴대폰이나 태블릿에 설치해, 네트워크 없이 씁니다.
 
-`main` 브랜치에 푸시하면 GitHub Actions가 테스트, 퍼블리시, GitHub Pages 배포를 수행합니다.
-저장소 Settings → Pages → Source를 **GitHub Actions**로 설정해야 합니다.
+[![Build & Deploy](https://github.com/chanos-dev/vivi/actions/workflows/deploy.yml/badge.svg)](https://github.com/chanos-dev/vivi/actions/workflows/deploy.yml)
+![.NET 10](https://img.shields.io/badge/.NET-10-512BD4)
+![Blazor WebAssembly](https://img.shields.io/badge/Blazor-WebAssembly-512BD4)
+![PWA](https://img.shields.io/badge/PWA-설치_가능-2563EB)
 
-모바일 브라우저로 접속한 뒤 **홈 화면에 추가**(또는 **앱 설치**)로 설치합니다.
+[**앱 열기**](https://chanos-dev.github.io/vivi/)
+
+<br>
+
+<img src="docs/screenshots/home.png" width="200" alt="홈 화면">
+<img src="docs/screenshots/fingerboard.png" width="200" alt="지판 지도">
+<img src="docs/screenshots/note-reading-quiz.png" width="200" alt="음 읽기 퀴즈">
+<img src="docs/screenshots/tuner.png" width="200" alt="튜너">
+
+</div>
+
+## 어떤 앱인가요
+
+음악을 전혀 모르던 개발자가 취미로 바이올린을 시작하면서, 직접 쓰려고 만든 앱입니다.
+전문 연주자를 위한 도구가 아니라, 처음 배우는 사람이 헷갈리는 것을 하나씩 익히기 위한 도구입니다.
+
+바이올린은 지판에 표시가 없어서, 어느 자리가 어떤 음인지 손과 귀로 익혀야 합니다.
+vivi는 그 과정을 돕습니다. 자리를 눈으로 보고, 퀴즈로 외우고, 튜너로 실제 소리를 확인합니다.
+
+## 기능
+
+### 지판 지도
+
+1~7포지션의 손가락 자리를 지판 위에 보여 줍니다.
+
+- 자리를 누르면 음 이름, 현, 포지션, 손가락 번호, 주파수를 알려 주고 그 음을 들려줍니다.
+- 조표를 고르면 그 조에 속한 음만 채워서 보여 줍니다.
+- 같은 자리를 다른 이름으로 부르는 경우(F♯과 G♭)도 함께 보여 줍니다.
+
+### 음 읽기 퀴즈
+
+오선보에 그려진 음을 보고 음 이름을 맞힙니다. 악보를 보자마자 음 이름이 떠오르게 하는 연습입니다.
+
+### 운지 퀴즈
+
+오선보의 음을 보고 어느 현, 몇 포지션, 몇 번 손가락으로 짚는지 맞힙니다. 한 음을 짚는 방법이 여럿이면 어느 것이든 정답입니다.
+
+두 퀴즈 모두 이렇게 조절할 수 있습니다.
+
+- **출제 범위:** 현, 포지션 범위, 임시표(♯·♭) 포함 여부
+- **방식:** 10문제 한 판, 또는 그만둘 때까지 이어지는 무한 모드
+- **결과:** 정답 수, 연속 정답, 별(정답률 50 · 70 · 90%)
+
+### 튜너
+
+마이크로 들은 소리가 어떤 음인지, 얼마나 높거나 낮은지 보여 줍니다.
+
+- 음 이름과 센트 편차를 미터로 보여 주고, "정확해요", "12센트 낮아요"처럼 문구로도 알려 줍니다.
+- 최근 5초의 음정 흐름을 그래프로 그려서, 음이 흔들리는지 볼 수 있습니다.
+- G·D·A·E 현의 기준음을 들을 수 있습니다.
+- 정확하다고 보는 구간을 ±10, ±5, ±2센트 중에서 고를 수 있습니다.
+
+### 설정
+
+기준음(A4의 주파수)을 바꿀 수 있습니다. 합주나 반주에 맞춰 442 Hz 등으로 바꾸면 튜너와 지판 지도의 소리에 모두 반영됩니다.
+
+## 준비 중인 기능
+
+- **롱톤 판정:** 목표 음을 3초 동안 정확히 유지하는지 판정
+- **메트로놈:** 빠르기, 박자, 강박
+- **음감 훈련:** 들려주는 음과 음정 맞히기
+- **기록:** 정답률, 약한 음, 연습 일지
 
 ## 라이선스 고지
 
-오선보 기호(높은음자리표, 음표, 임시표)는 [Bravura](https://github.com/steinbergmedia/bravura) 폰트(© Steinberg Media Technologies GmbH, SIL Open Font License 1.1)의 글리프 윤곽을 SVG 패스로 옮겨 씁니다. 라이선스 전문: [`docs/licenses/Bravura-OFL.txt`](docs/licenses/Bravura-OFL.txt)
+앱에 포함된 다른 사람의 저작물은 모두 SIL Open Font License 1.1을 따릅니다.
 
-화면 서체는 앱에 함께 들어 있으며(`src/Vivi/wwwroot/fonts`, 필요한 글자만 추린 woff2), 모두 SIL Open Font License 1.1입니다.
-
-- [Fredoka](https://github.com/hafontia/Fredoka-One) © The Fredoka Project Authors: [`docs/licenses/Fredoka-OFL.txt`](docs/licenses/Fredoka-OFL.txt)
-- [Jua](https://fonts.google.com/specimen/Jua) © The Jua Project Authors: [`docs/licenses/Jua-OFL.txt`](docs/licenses/Jua-OFL.txt)
-- [고운돋움](https://github.com/yangheeryu/Gowun-Dodum) © The Gowun Dodum Project Authors: [`docs/licenses/GowunDodum-OFL.txt`](docs/licenses/GowunDodum-OFL.txt)
+- **화면 서체 Vivi Sans:** [Pretendard](https://github.com/orioncactus/pretendard)(© Kil Hyung-jin)에서 필요한 글자만 추린 서체입니다. 원본의 예약된 이름을 쓰지 않도록 이름을 바꿨습니다. 라이선스 전문: [`docs/licenses/Pretendard-OFL.txt`](docs/licenses/Pretendard-OFL.txt)
+- **오선보 기호(높은음자리표, 음표, 임시표):** [Bravura](https://github.com/steinbergmedia/bravura)(© Steinberg Media Technologies GmbH)의 글리프 윤곽을 SVG 패스로 옮겨 씁니다. 라이선스 전문: [`docs/licenses/Bravura-OFL.txt`](docs/licenses/Bravura-OFL.txt)
