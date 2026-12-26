@@ -7,10 +7,16 @@ const MIN_HZ = 120;         // 줄이 풀린 G현까지.
 const MAX_HZ = 4200;        // E현 7포지션 위까지.
 const PEAK_RATIO = 0.9;     // 가장 큰 봉우리의 이 비율을 넘는 첫 봉우리를 기본 주기로 본다(옥타브 오류 방지).
 const MIN_CLARITY = 0.88;   // 이보다 흐린 소리(잡음, 말소리의 자음)는 음으로 보지 않는다.
-const MIN_RMS = 0.006;      // 이보다 작은 소리는 무시한다.
+const KEEP_CLARITY = 0.8;   // 음을 잡고 있는 동안에는 이만큼만 뚜렷해도 놓지 않는다(살짝 그은 소리가 잡혔다 끊겼다 하지 않게).
+// 이보다 작은 소리는 무시한다. 마이크의 자동 음량 보정을 끄고 쓰기 때문에 기기마다 들어오는 크기가 크게 다르다
+// (아이패드는 아이폰보다 훨씬 작게 들어온다). 잡음은 크기가 아니라 뚜렷함(MIN_CLARITY)으로 거르므로 낮게 둔다.
+const MIN_RMS = 0.001;
 
-/** samples(길이 WINDOW)의 기본 주파수를 찾는다. 못 찾으면 hz는 null. */
-export function detectPitch(samples, sampleRate, nsdf) {
+/**
+ * samples(길이 WINDOW)의 기본 주파수를 찾는다. 못 찾으면 hz는 null.
+ * tracking: 바로 앞 구간에서 음을 찾았으면 true. 뚜렷함 기준을 KEEP_CLARITY로 낮춘다.
+ */
+export function detectPitch(samples, sampleRate, nsdf, tracking = false) {
     const n = samples.length;
     let energy = 0;
     for (let i = 0; i < n; i++) energy += samples[i] * samples[i];
@@ -62,7 +68,7 @@ export function detectPitch(samples, sampleRate, nsdf) {
     const denominator = a - 2 * b + c;
     const shift = denominator !== 0 ? (0.5 * (a - c)) / denominator : 0;
     const clarity = b - 0.25 * (a - c) * shift;
-    if (clarity < MIN_CLARITY) return { hz: null, clarity };
+    if (clarity < (tracking ? KEEP_CLARITY : MIN_CLARITY)) return { hz: null, clarity };
 
     return { hz: sampleRate / (pick + shift), clarity };
 }
@@ -76,6 +82,7 @@ if (typeof AudioWorkletProcessor !== 'undefined') {
             this.nsdf = new Float32Array(WINDOW);
             this.writeAt = 0;
             this.sinceLast = 0;
+            this.tracking = false;
         }
 
         process(inputs) {
@@ -94,7 +101,9 @@ if (typeof AudioWorkletProcessor !== 'undefined') {
                 const tail = WINDOW - this.writeAt;
                 this.frame.set(this.ring.subarray(this.writeAt), 0);
                 this.frame.set(this.ring.subarray(0, this.writeAt), tail);
-                this.port.postMessage(detectPitch(this.frame, sampleRate, this.nsdf));
+                const result = detectPitch(this.frame, sampleRate, this.nsdf, this.tracking);
+                this.tracking = result.hz !== null;
+                this.port.postMessage(result);
             }
 
             return true;

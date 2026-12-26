@@ -82,6 +82,8 @@ tools/               개발용 스크립트 (서체 추리기)
 ## 튜너 (`Vivi.Core/Tuning`, `Pages/Tuner.razor`)
 
 - **흐름:** 마이크 → `wwwroot/audio/pitch-detector.worklet.js`(AudioWorklet, MPM으로 기본 주파수 검출) → `wwwroot/js/pitch-input.js`(중앙값으로 고르고 80ms마다 Hz만 전달. 롱톤 판정과 공용) → `Tuner.OnPitch` → `TunerReading`.
+  - 검출 기준(`pitch-detector.worklet.js`): 잡음은 소리 크기가 아니라 뚜렷함(`MIN_CLARITY` 0.88)으로 거른다. 크기 기준(`MIN_RMS`)은 낮게 둔다. 자동 음량 보정을 끄고 쓰기 때문에 기기마다 들어오는 크기가 크게 다르다(아이패드는 살짝 그은 소리가 예전 기준에 걸려 잡혔다 끊겼다 했다).
+    음을 잡고 있는 동안에는 뚜렷함 기준을 `KEEP_CLARITY` 0.8로 낮춰 놓치지 않게 한다.
 - `TunerReading`: 들린 Hz를 목표 음과 비교한 결과(목표 음, 센트, `ETunerState` InTune/Low/High).
   - 화면은 자동(`Nearest`, 가장 가까운 평균율 음이 목표)만 쓴다. 현을 골라 고정하는 기능은 뺐다(2026-12-24). `ForString`은 Core에만 남아 있다.
 - **흐름 그래프**는 .NET을 거치지 않고 `Tuner.razor.js`가 검출값을 모두 모아 화면 주사율에 맞춰 그린다(`attachTrace`). 초당 12번인 .NET 렌더링으로 그리면 끊겨 보인다. 음 이름, 상태 문구, 미터 바늘은 .NET이 그린다.
