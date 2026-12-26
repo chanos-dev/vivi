@@ -1,4 +1,5 @@
 using Vivi.Core.Music;
+using Vivi.Core.Rhythm;
 
 namespace Vivi.Display;
 
@@ -22,6 +23,18 @@ public static class MusicText
         fingering.IsOpenString
             ? $"{StringName(fingering.String)} 개방"
             : $"{StringName(fingering.String)} · {PositionName(fingering.Position!.Value)}";
+
+    /// <summary>빠르기말과 뜻. 예: "Andante · 느긋한 걸음 빠르기".</summary>
+    public static string TempoName(ETempoMarking marking) => marking switch
+    {
+        ETempoMarking.Largo => "Largo · 아주 느리게",
+        ETempoMarking.Larghetto => "Larghetto · 느리게",
+        ETempoMarking.Adagio => "Adagio · 느리고 차분하게",
+        ETempoMarking.Andante => "Andante · 느긋한 걸음 빠르기",
+        ETempoMarking.Moderato => "Moderato · 보통 빠르기",
+        ETempoMarking.Allegro => "Allegro · 빠르게",
+        _ => "Presto · 아주 빠르게",
+    };
 
     /// <summary>예: "D장조", "B♭장조". 조표가 없으면 "C장조".</summary>
     public static string KeyName(KeySignature key)

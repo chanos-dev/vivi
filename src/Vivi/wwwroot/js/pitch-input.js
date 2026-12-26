@@ -92,5 +92,6 @@ export function stopPitchInput() {
     stream = null;
     context?.close();
     context = null;
-    if (navigator.audioSession) navigator.audioSession.type = 'auto';
+    // 메트로놈이 울리는 중이면 무음 스위치를 따르지 않게 'playback'으로 돌린다.
+    if (navigator.audioSession) navigator.audioSession.type = globalThis.viviMetronome?.running ? 'playback' : 'auto';
 }

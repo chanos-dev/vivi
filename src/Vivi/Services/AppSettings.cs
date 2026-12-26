@@ -1,6 +1,7 @@
 using System.Text.Json.Serialization;
 using Vivi.Core.Music;
 using Vivi.Core.Quiz;
+using Vivi.Core.Rhythm;
 using Vivi.Core.Tuning;
 
 namespace Vivi.Services;
@@ -32,6 +33,15 @@ public sealed record AppSettings
 
     /// <summary>지판 지도에서 자리를 누르면 그 음을 소리로 들려줄지.</summary>
     public bool FingerboardSound { get; init; } = true;
+
+    /// <summary>메트로놈의 빠르기(BPM). 쓰기 전에 <see cref="Tempo.Clamp"/>.</summary>
+    public int MetronomeBpm { get; init; } = Tempo.DefaultBpm;
+
+    /// <summary>메트로놈의 박자(<see cref="TimeSignature.Key"/>). 쓰기 전에 <see cref="TimeSignature.FromKey"/>.</summary>
+    public string MetronomeSignature { get; init; } = TimeSignature.Default.Key;
+
+    /// <summary>메트로놈이 첫 박을 더 높은 소리로 낼지.</summary>
+    public bool MetronomeAccent { get; init; } = true;
 
     [JsonIgnore]
     public KeySignature FingerboardKey =>

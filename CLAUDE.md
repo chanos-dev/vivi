@@ -22,7 +22,7 @@ src/Vivi/            Blazor WASM 앱 (UI, JS interop, 브라우저 API)
   Services/          앱 서비스 (설정, 저장소, 오디오 등)
   wwwroot/           정적 자산, PWA manifest, 서비스 워커, 공용 JS(`js/`), AudioWorklet(`audio/`)
   Routes.cs          링크용 라우트 상수
-src/Vivi.Core/       순수 C# 도메인 (음, 주파수, 포지션, 퀴즈, 튜너 판정, 롱톤 판정). 브라우저 의존성 금지
+src/Vivi.Core/       순수 C# 도메인 (음, 주파수, 포지션, 퀴즈, 튜너 판정, 롱톤 판정, 메트로놈의 빠르기·박자). 브라우저 의존성 금지
 tests/Vivi.Core.Tests/  Vivi.Core 단위 테스트 (xUnit)
 tools/               개발용 스크립트 (서체 추리기)
 ```
@@ -112,6 +112,22 @@ tools/               개발용 스크립트 (서체 추리기)
   - 막혔을 때를 위해 "운지 보기"와 "건너뛰기"를 둔다.
   - 문제를 푸는 동안에는 화면 제목의 설명 줄을 뺀다. 320×568에서도 유지 시간 칸까지 스크롤 없이 보여야 한다.
 - 마이크 입력은 `wwwroot/js/pitch-input.js`(튜너와 공용)가 맡는다. 시작 버튼을 눌러야 켜고, 판이 끝나거나 화면을 떠나면 끈다.
+
+## 메트로놈 (`Vivi.Core/Rhythm`, `Services/MetronomeService`, `Pages/Metronome.razor`)
+
+- **다른 화면에서도 계속 울린다.** 그래서 상태를 페이지가 아니라 앱 전역 서비스(`MetronomeService`, singleton)와 `wwwroot/js/metronome.js`(전역 상태 `globalThis.viviMetronome`)가 갖는다. 페이지를 떠날 때 멈추지 않는다.
+  - 울리는 동안 탭바의 메트로놈 탭에 강조색 점을 찍는다(`NavMenu`의 `.playing-dot` + 화면 읽기용 "재생 중").
+- **울리기:** `metronome.js`가 Web Audio 시계에 맞춰 박을 미리 예약한다(25ms마다 확인, 0.1초 앞까지 예약). `setInterval`로 직접 울리지 않는다.
+  - 박의 세기(`EBeatAccent` 보통 / 중간 / 강박)마다 소리 높이가 다르다(880 / 1320 / 1760 Hz).
+  - 화면의 박 칸도 `metronome.js`가 소리 나는 시각에 맞춰 켠다(`showBeats`, 칸에 `data-on`). .NET 렌더링을 거치면 소리와 어긋나 보인다.
+  - 메트로놈 화면 전용 JS 모듈은 두지 않는다. 공용 모듈을 `import`하는 collocated 모듈은 공용 모듈을 한 번 못 받으면 다시 받지 못한다.
+- `Tempo`: 40~208 BPM(기본 80), 빠르기말(`ETempoMarking`, 화면 문구는 `MusicText.TempoName`). BPM은 1분에 울리는 박의 수다.
+- `TimeSignature`: 1/4 · 2/4 · 3/4 · 4/4 · 6/8. 한 마디에 `Beats`번 울린다(6/8은 8분음표마다 여섯 번, 4번째 박은 중간 세기). 첫 박 강조를 끄면 모든 박이 같다. 1/4은 강박이 없어(`HasAccent`) 켜도 모든 박이 같고, 화면의 스위치를 끈다.
+- `TapTempo`: 두드려서 빠르기 맞추기. 최근 간격 4개의 평균, 2초 넘게 쉬면 새로 잰다. 화면은 재는 동안 버튼 색을 바꾸고 "3번 두드림 · 96 BPM"을 보여 주며, 2초 뒤 원래대로 돌아와 측정이 끝났음을 알린다.
+- 설정은 `AppSettings.MetronomeBpm` / `MetronomeSignature` / `MetronomeAccent`. 막대를 끄는 동안에는 저장하지 않고 손을 뗄 때 저장한다.
+- **화면:** 박 칸, 큰 BPM 숫자(눌러서 직접 입력하는 칸)와 빠르기말, −/+와 막대, 두드려서 맞추기, 박자 칩, 첫 박 강조 스위치, 시작/멈추기.
+  - 작은 화면은 시작 버튼을 본문 아래에 붙인다(`position: sticky`). 넓은 화면은 박 칸과 숫자 왼쪽, 조작 오른쪽.
+- 마이크를 쓰는 화면(튜너, 롱톤 판정)이 마이크를 끌 때, 메트로놈이 울리는 중이면 오디오 세션을 `'playback'`으로 돌린다(`pitch-input.js`).
 
 ## 디자인 / 스타일 컨벤션
 

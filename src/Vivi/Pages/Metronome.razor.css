@@ -1,0 +1,443 @@
+.metronome {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+}
+
+.pulse,
+.speed,
+.options {
+    padding: var(--space-4);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+}
+
+/* 작은 화면: 박 칸·빠르기 숫자와 조절 막대를 한 장의 카드처럼 붙인다. */
+.pulse {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-2);
+    padding-bottom: var(--space-2);
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+}
+
+.speed {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    margin-top: calc(var(--space-3) * -1);
+    padding-top: var(--space-2);
+    border-top-left-radius: 0;
+    border-top-right-radius: 0;
+}
+
+/* ---- 박 칸 ---- */
+.beats {
+    display: flex;
+    align-items: flex-end;
+    gap: var(--space-2);
+    width: 100%;
+}
+
+.beat {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-1);
+    min-width: 0;
+}
+
+.bar {
+    width: 100%;
+    height: 2rem;
+    border-radius: var(--radius-sm);
+    background: var(--color-fill);
+}
+
+.beat.medium .bar {
+    height: 2.5rem;
+}
+
+.beat.strong .bar {
+    height: 3rem;
+    background: var(--color-border-strong);
+}
+
+.n {
+    color: var(--color-text-muted);
+    font-size: 0.8125rem;
+    font-weight: 500;
+}
+
+.beat.strong .n {
+    color: var(--color-text);
+    font-weight: 700;
+}
+
+/* 울리는 박: 칸은 강조색, 숫자도 굵게(색만으로 알리지 않는다). */
+.beat[data-on] .bar {
+    background: var(--color-accent);
+}
+
+.beat[data-on] .n {
+    color: var(--color-accent);
+    font-weight: 700;
+}
+
+/* ---- 빠르기 ---- */
+.tempo {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-2);
+    margin: 0;
+}
+
+/* 빠르기 숫자는 직접 입력하는 칸이다. 입력 칸임을 알리는 테두리를 둔다. */
+.bpm {
+    box-sizing: border-box;
+    width: 2.3em;
+    padding: 0;
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-sm);
+    background: var(--color-surface);
+    color: var(--color-text);
+    font-family: inherit;
+    font-size: 4rem;
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    text-align: center;
+}
+
+.bpm:focus {
+    outline: none;
+    border-color: var(--color-accent);
+}
+
+.unit {
+    color: var(--color-text-muted);
+    font-size: 1.125rem;
+    font-weight: 700;
+}
+
+.marking {
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: 0.8125rem;
+}
+
+.slide {
+    display: grid;
+    grid-template-columns: var(--touch-target) 1fr var(--touch-target);
+    align-items: center;
+    gap: var(--space-3);
+}
+
+.range-wrap {
+    position: relative;
+    height: var(--touch-target);
+}
+
+.range-track,
+.range-fill {
+    position: absolute;
+    left: 0;
+    top: calc(50% - 3px);
+    height: 6px;
+    border-radius: var(--radius-pill);
+    pointer-events: none;
+}
+
+.range-track {
+    right: 0;
+    background: var(--color-fill);
+}
+
+.range-fill {
+    background: var(--color-accent);
+}
+
+/* 막대 자체는 투명하게 두고(위의 두 줄이 보인다) 손잡이만 그린다. */
+.range {
+    position: relative;
+    -webkit-appearance: none;
+    appearance: none;
+    display: block;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    background: transparent;
+    cursor: pointer;
+    touch-action: pan-y;
+}
+
+.range:focus {
+    outline: none;
+}
+
+.range::-webkit-slider-runnable-track {
+    height: 24px;
+    background: transparent;
+}
+
+.range::-moz-range-track {
+    height: 24px;
+    background: transparent;
+}
+
+.range::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    box-sizing: border-box;
+    width: 24px;
+    height: 24px;
+    border: 2px solid var(--color-accent);
+    border-radius: 50%;
+    background: var(--color-surface);
+    box-shadow: var(--shadow-knob);
+}
+
+.range::-moz-range-thumb {
+    box-sizing: border-box;
+    width: 24px;
+    height: 24px;
+    border: 2px solid var(--color-accent);
+    border-radius: 50%;
+    background: var(--color-surface);
+    box-shadow: var(--shadow-knob);
+}
+
+.range:focus-visible::-webkit-slider-thumb {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+}
+
+.range:focus-visible::-moz-range-thumb {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+}
+
+.tap,
+.start {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    width: 100%;
+}
+
+/* 빠르게 두드려도 화면이 확대되거나 글자가 선택되지 않게 한다. */
+.tap {
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+/* 두드려서 재는 중 */
+.tap.tapping {
+    background: var(--color-accent-soft);
+    color: var(--color-accent);
+}
+
+.tap svg {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+/* ---- 박자와 강박 ---- */
+.options {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+}
+
+.label {
+    margin: 0 0 var(--space-2);
+    color: var(--color-text-muted);
+    font-size: 0.8125rem;
+    font-weight: 700;
+}
+
+.signatures {
+    display: flex;
+    gap: var(--space-2);
+}
+
+.signatures .chip {
+    flex: 1;
+    padding: 0;
+}
+
+.accent-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    width: 100%;
+    min-height: var(--touch-target);
+    padding: 0;
+    border: 0;
+    background: none;
+    text-align: left;
+    cursor: pointer;
+}
+
+.accent-toggle:disabled {
+    cursor: default;
+}
+
+.accent-toggle:disabled .accent-title {
+    color: var(--color-text-muted);
+}
+
+.accent-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.accent-title {
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+.accent-hint {
+    color: var(--color-text-muted);
+    font-size: 0.8125rem;
+}
+
+.switch {
+    position: relative;
+    flex: none;
+    width: 48px;
+    height: 28px;
+    border-radius: var(--radius-pill);
+    background: var(--color-border-strong);
+    transition: background 0.15s ease;
+}
+
+.switch::after {
+    content: "";
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--color-surface);
+    transition: transform 0.15s ease;
+}
+
+.accent-toggle.on .switch {
+    background: var(--color-accent);
+}
+
+.accent-toggle.on .switch::after {
+    transform: translateX(20px);
+}
+
+/* ---- 시작 / 멈추기 ---- */
+/* 작은 화면에서 아래로 밀려도 항상 누를 수 있게 본문 아래에 붙인다. */
+.start-row {
+    position: sticky;
+    bottom: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding: var(--space-1) 0 0;
+    background: var(--color-bg);
+}
+
+.start svg {
+    width: 20px;
+    height: 20px;
+    fill: currentColor;
+}
+
+.note,
+.error {
+    margin: 0;
+    font-size: 0.8125rem;
+    text-align: center;
+}
+
+.note {
+    color: var(--color-text-muted);
+}
+
+.error {
+    color: var(--color-danger);
+    font-weight: 600;
+}
+
+/* 넓은 화면: 박 칸과 숫자는 왼쪽에 크게, 조작은 오른쪽. */
+@media (min-width: 720px) {
+    .metronome {
+        display: grid;
+        grid-template-columns: 1.15fr 1fr;
+        grid-template-areas:
+            "pulse speed"
+            "pulse options"
+            "pulse start";
+        grid-template-rows: auto auto 1fr;
+    }
+
+    .pulse {
+        grid-area: pulse;
+        justify-content: center;
+        gap: var(--space-3);
+        min-height: 24rem;
+        padding: var(--space-5);
+        border-radius: var(--radius-md);
+    }
+
+    .speed {
+        grid-area: speed;
+        margin-top: 0;
+        padding-top: var(--space-4);
+        border-radius: var(--radius-md);
+    }
+
+    .options {
+        grid-area: options;
+    }
+
+    .start-row {
+        grid-area: start;
+        position: static;
+        justify-content: flex-end;
+        padding: 0;
+    }
+
+    .beats {
+        gap: var(--space-3);
+    }
+
+    .bar {
+        height: 4.5rem;
+    }
+
+    .beat.medium .bar {
+        height: 5.5rem;
+    }
+
+    .beat.strong .bar {
+        height: 6.75rem;
+    }
+
+    .tempo {
+        margin-top: var(--space-5);
+    }
+
+    .bpm {
+        font-size: 6rem;
+    }
+}

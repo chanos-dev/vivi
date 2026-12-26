@@ -33,3 +33,20 @@
     stroke-linecap: round;
     stroke-linejoin: round;
 }
+
+.tabbar ::deep .tab-icon-wrap {
+    position: relative;
+    display: flex;
+}
+
+/* 메트로놈이 울리는 중이라는 점. 켜져 있다는 뜻이라 강조색을 쓴다(빨강은 틀림·벗어남에만 쓴다). */
+.tabbar ::deep .playing-dot {
+    position: absolute;
+    top: -2px;
+    right: -6px;
+    width: var(--space-2);
+    height: var(--space-2);
+    border-radius: 50%;
+    background: var(--color-accent);
+    box-shadow: 0 0 0 2px var(--color-surface);
+}
