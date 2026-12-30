@@ -10,7 +10,7 @@
 | 2026-11-16 | GitHub Pages 배포 (`/vivi/` 하위 경로) | 무료 HTTPS, 마이크 사용 가능 |
 | 2026-11-16 | 오디오 DSP는 JS(AudioWorklet), 앱 로직은 C# | interop 비용과 타이밍 정확도 |
 | 2026-11-16 | 판정 기준은 Hz가 아닌 센트 단위 | 음역대와 관계없이 같은 청감 기준 |
-| 2026-11-17 | 브랜드: Rosin 색감(Cream·Maple·Ebony) + Etude 서체(IBM Plex Sans KR / Plex Mono) | 따뜻한 악기 정체성과 수치·음 이름의 명확한 가독성. 시안: https://claude.ai/artifact/7ZAQydgzUCMkVykC4KLzaF |
+| 2026-11-17 | 브랜드: Rosin 색감(Cream·Maple·Ebony) + Etude 서체(IBM Plex Sans KR / Plex Mono) | 따뜻한 악기 정체성과 수치·음 이름의 명확한 가독성. 시안: https://claude.ai/artifact/ULpvskrrNH92jDFzcu6Vda |
 | 2026-11-17 | 앱 아이콘: Ebony 바탕 + 둥근 `v`(Fredoka 600, 패스 변환) + Maple 마침표 | 워드마크와 같은 형태라 브랜드가 이어지고, 작은 크기에서도 잘 보이며, 둥근 서체로 친근함을 더함 |
 | 2026-11-18 | **브랜드를 Doremi로 변경**(위 2026-11-17의 Rosin+Etude 결정과 아이콘 결정을 대체): 현별 색 G 보라·D 청록·A 주황·E 분홍, Jua·고운돋움·Fredoka, 큰 라운드 | 퀴즈와 성취감 중심의 연습 흐름에 맞고, 현 색이 지판·운지 학습의 기능 색 역할까지 함 |
 | 2026-11-18 | 앱 아이콘: Ink `#2A2540` 바탕 + 흰색 둥근 `v`(Fredoka 700) + A현 주황 마침표 | A 모노그램 형태를 유지하고 Doremi 팔레트를 적용. 대안(Violet, Cream)은 `docs/brand/`에 보관 |

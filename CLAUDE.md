@@ -133,7 +133,7 @@ tools/               개발용 스크립트 (서체 추리기)
 
 브랜드 = **Plain(차분한 안)**: 색을 줄이고 정보의 위계로 정리한다 (2026-12-24 확정. 이전의 Doremi 결정을 대체한다).
 KRDS(정부 디지털 서비스 UI/UX 가이드)의 원칙(빠르고 간단하게, 쉽게 이해되게, 색만으로 뜻을 전하지 않기)과 국내 앱의 익숙한 패턴(회색 배경 위 흰 카드, 목록 줄, 아래 시트)을 따른다.
-시안 보드: https://claude.ai/artifact/7ZAQydgzUCMkVykC4KLzaF ("전체 화면 다시 짜기 · 차분한 안", "로고 시안 4종")
+시안 보드: https://claude.ai/artifact/ULpvskrrNH92jDFzcu6Vda ("전체 화면 다시 짜기 · 차분한 안", "로고 시안 4종")
 
 - **CSS:** 직접 작성한 CSS만 쓰고 UI 라이브러리는 쓰지 않는다.
   - 전역 디자인 토큰과 공용 클래스는 `wwwroot/css/app.css`에 둔다: `.btn`, `.btn-primary`, `.btn-icon`, `.chip`, `.segmented`, `.card`, `.group-title`, `.num`, `.string-dot-g/d/a/e`.
