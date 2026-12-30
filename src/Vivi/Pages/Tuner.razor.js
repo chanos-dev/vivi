@@ -1,6 +1,6 @@
 // 튜너: 마이크 입력(js/pitch-input.js)을 켜고, 흐름 그래프를 화면 주사율에 맞춰 그린다.
 import { playTone, disposeSound } from '../js/tone.js';
-import { startPitchInput, stopPitchInput } from '../js/pitch-input.js';
+import { startPitchInput, stopPitchInput, isMicGranted } from '../js/pitch-input.js';
 
 // 흐름 그래프. 검출한 값을 모두(초당 약 47개) 모아 두고 화면 주사율에 맞춰 그린다.
 // .NET을 거치면 초당 12번만 그려져 뚝뚝 끊겨 보인다.
@@ -9,9 +9,9 @@ const gapMs = 200;          // 이보다 오래 소리가 없었으면 선을 �
 let trace = null;           // { line, dot, seconds, range, height, padding, a4Hz, frame }
 let points = [];            // { at, cents, note, first }
 
-export { playTone };
+export { playTone, isMicGranted };
 
-/** 마이크를 켜고 듣기 시작한다. 'ok' 또는 실패 이유('insecure' | 'unsupported' | 'denied' | 'unavailable'). */
+/** 마이크를 켜고 듣기 시작한다. 'ok' 또는 실패 이유('insecure' | 'unsupported' | 'denied' | 'unavailable' | 'blocked'). */
 export function start(dotnetRef) {
     detachTrace();
     return startPitchInput(dotnetRef, addPoint);

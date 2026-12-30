@@ -14,8 +14,23 @@ let recent = [];
 let misses = 0;
 let lastSent = 0;
 
+const resumeWaitMs = 1500;  // 사용자 입력 없이 켤 때 브라우저가 소리 처리를 막으면 이만큼만 기다린다.
+
 /**
- * 마이크를 켜고 듣기 시작한다. 'ok' 또는 실패 이유('insecure' | 'unsupported' | 'denied' | 'unavailable').
+ * 마이크 권한이 이미 허용돼 있는지. 허용돼 있으면 묻는 창 없이 바로 켤 수 있다.
+ * 권한 상태를 알려 주지 않는 브라우저는 false(시작 버튼을 누르게 한다).
+ */
+export async function isMicGranted() {
+    try {
+        return (await navigator.permissions.query({ name: 'microphone' })).state === 'granted';
+    } catch {
+        return false;
+    }
+}
+
+/**
+ * 마이크를 켜고 듣기 시작한다. 'ok' 또는 실패 이유('insecure' | 'unsupported' | 'denied' | 'unavailable' | 'blocked').
+ * 'blocked': 사용자 입력 없이 켜려다 브라우저가 막았다. 버튼을 눌러 다시 부르면 된다.
  * dotnetRef의 OnPitch(hz | null)를 80ms마다 부른다. pointHandler(hz, now)는 검출값마다(초당 약 47번) 부른다.
  */
 export async function startPitchInput(dotnetRef, pointHandler) {
@@ -38,7 +53,14 @@ export async function startPitchInput(dotnetRef, pointHandler) {
     try {
         context = new (window.AudioContext || window.webkitAudioContext)();
         await context.audioWorklet.addModule(new URL('audio/pitch-detector.worklet.js', document.baseURI));
-        if (context.state === 'suspended') await context.resume();
+        if (context.state !== 'running') {
+            // 사용자 입력 없이 부르면 resume()이 끝나지 않는 브라우저가 있다. 오래 기다리지 않는다.
+            await Promise.race([context.resume(), new Promise(resolve => setTimeout(resolve, resumeWaitMs))]);
+            if (context.state !== 'running') {
+                stopPitchInput();
+                return 'blocked';
+            }
+        }
 
         const source = context.createMediaStreamSource(stream);
         const detector = new AudioWorkletNode(context, 'pitch-detector', { numberOfOutputs: 1 });

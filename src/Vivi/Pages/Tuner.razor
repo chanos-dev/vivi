@@ -29,7 +29,7 @@
 else
 {
     var shown = reading;
-    @* 작은 화면: 미터 카드 + 기준음 버튼(가장 가까운 현). 넓은 화면(720px 이상): 미터 카드 왼쪽, 현별 기준음 목록 오른쪽. *@
+    @* 작은 화면: 미터 카드 + 기준음 버튼(가장 가까운 현). 넓은 화면(720px 이상): 미터 카드 한 줄, 그 아래 현별 기준음 한 줄. *@
     <div class="tuner">
         <div class="main">
             <section class="meter-card" aria-label="음정">
@@ -161,7 +161,15 @@ else
             // 여기서 실패해도 화면은 그대로 둔다. 시작을 누르면 안내 문구가 나온다.
             try
             {
-                await GetModuleAsync();
+                var js = await GetModuleAsync();
+
+                // 마이크를 이미 허용해 둔 기기에서는 시작 버튼 없이 바로 듣는다.
+                // 허용 여부를 모르거나 브라우저가 막으면 시작 버튼을 그대로 둔다(안내 문구 없이).
+                if (await js.InvokeAsync<bool>("isMicGranted"))
+                {
+                    await StartAsync(auto: true);
+                    StateHasChanged();
+                }
             }
             catch (JSException)
             {
@@ -198,15 +206,19 @@ else
         }
     }
 
-    private async Task StartAsync()
+    private Task StartAsync() => StartAsync(auto: false);
+
+    /// <param name="auto">화면에 들어오면서 자동으로 켜는 것이면 true. 실패해도 안내 문구를 띄우지 않는다.</param>
+    private async Task StartAsync(bool auto)
     {
-        if (starting)
+        if (starting || listening)
         {
             return;
         }
 
         starting = true;
         error = null;
+        StateHasChanged();
         try
         {
             var js = await GetModuleAsync();
@@ -218,7 +230,7 @@ else
                 traceAttached = false;
                 listening = true;
             }
-            else
+            else if (!auto)
             {
                 error = ErrorText(result);
             }
@@ -226,7 +238,7 @@ else
         catch (JSException)
         {
             // 스크립트를 못 불러왔거나 시작하다 실패했다. 다시 누르면 처음부터 다시 시도한다.
-            error = ErrorText("load");
+            error = auto ? null : ErrorText("load");
         }
         finally
         {
@@ -304,6 +316,7 @@ else
         "insecure" => "이 주소에서는 마이크를 쓸 수 없어요. 마이크는 HTTPS 주소에서만 동작해요.",
         "unavailable" => "마이크를 찾지 못했어요. 마이크가 연결되어 있는지 확인해 주세요.",
         "load" => "필요한 파일을 불러오지 못했어요. 잠시 뒤에 다시 눌러 주세요.",
+        "blocked" => "소리 입력을 시작하지 못했어요. 다시 눌러 주세요.",
         _ => "이 브라우저에서는 튜너를 쓸 수 없어요.",
     };
 
