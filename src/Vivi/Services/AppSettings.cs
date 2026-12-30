@@ -22,10 +22,16 @@ public sealed record AppSettings
     /// <summary>롱톤 판정의 출제 범위.</summary>
     public QuizRange LongToneRange { get; init; } = QuizRange.Default;
 
+    /// <summary>음감 훈련의 출제 범위.</summary>
+    public QuizRange EarTrainingRange { get; init; } = QuizRange.Default;
+
+    /// <summary>음감 훈련에서 기준음(문제 음을 짚는 현의 개방현) 듣기 버튼을 보여 줄지.</summary>
+    public bool EarReference { get; init; } = true;
+
     /// <summary>튜너의 정확 구간(±센트). 쓰기 전에 <see cref="TunerTolerance.Normalize"/>.</summary>
     public int TunerToleranceCents { get; init; } = TunerTolerance.DefaultCents;
 
-    /// <summary>퀴즈를 무한 모드(그만할 때까지 계속)로 할지. 음 읽기와 운지 퀴즈가 함께 쓴다.</summary>
+    /// <summary>퀴즈를 무한 모드(그만할 때까지 계속)로 할지. 음 읽기, 운지 퀴즈, 롱톤 판정, 음감 훈련이 함께 쓴다.</summary>
     public bool QuizEndless { get; init; }
 
     /// <summary>지판 지도에서 고른 조표(<see cref="KeySignature.Fifths"/>). 0이면 조표 없음.</summary>

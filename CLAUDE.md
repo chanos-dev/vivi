@@ -22,7 +22,7 @@ src/Vivi/            Blazor WASM 앱 (UI, JS interop, 브라우저 API)
   Services/          앱 서비스 (설정, 저장소, 오디오 등)
   wwwroot/           정적 자산, PWA manifest, 서비스 워커, 공용 JS(`js/`), AudioWorklet(`audio/`)
   Routes.cs          링크용 라우트 상수
-src/Vivi.Core/       순수 C# 도메인 (음, 주파수, 포지션, 퀴즈, 튜너 판정, 롱톤 판정, 메트로놈의 빠르기·박자). 브라우저 의존성 금지
+src/Vivi.Core/       순수 C# 도메인 (음, 주파수, 포지션, 퀴즈, 음감 훈련, 튜너 판정, 롱톤 판정, 메트로놈의 빠르기·박자). 브라우저 의존성 금지
 tests/Vivi.Core.Tests/  Vivi.Core 단위 테스트 (xUnit)
 tools/               개발용 스크립트 (서체 추리기)
 ```
@@ -76,6 +76,7 @@ tools/               개발용 스크립트 (서체 추리기)
   - 무한 모드(`QuizRound.Endless`)는 `Finish()`를 부를 때까지 계속 낸다(`Length`가 null). 결과와 별은 답한 문제 수(`Answers.Count`)가 기준이다.
   - 모드는 `<QuizModePicker />`로 고르고 `AppSettings.QuizEndless`에 저장한다(두 퀴즈 공용).
 - `QuizJudge`: 음 읽기는 글자 + 임시표가 표기와 같아야 정답(옥타브 무시). 운지는 `Fingerboard.CanPlay`.
+- 음감 훈련(아래)도 `QuizRange`, `QuizRound`, 공용 부품을 그대로 쓴다.
 - 화면 공용 부품: `QuizRangeEditor`, `QuizModePicker`, `QuizProgress`, `QuizResult`, `FeedbackIcon`, `StarIcon`. 공용 스타일은 `app.css`의 `.quiz-*`.
 - 답 상태는 `EAnswerState`(Unanswered/Correct/Wrong). 정답·오답은 색과 함께 아이콘과 문구로도 알린다.
 
@@ -94,7 +95,7 @@ tools/               개발용 스크립트 (서체 추리기)
 - **화면(시안 A4):** 큰 음 이름, 상태 문구(색 + 아이콘 + 문구), −50~+50센트 가로 미터, 최근 5초 흐름 그래프, Hz.
   - 작은 화면은 가장 가까운 현의 기준음 듣기 버튼, 넓은 화면은 미터 카드가 한 줄을 다 쓰고 그 아래에 현별 기준음을 한 줄로 놓는다(목표 Hz, 누르면 기준음. 콘텐츠 폭이 720px이라 나란히 놓으면 양쪽 다 좁다).
 - 마이크는 "튜너 시작"을 눌러야 켠다. 단, 마이크 권한이 이미 허용돼 있으면(`isMicGranted`, Permissions API) 튜너에 들어오면서 바로 켠다. 권한 상태를 모르거나 브라우저가 막으면(`'blocked'`) 시작 버튼을 그대로 보여 준다. "멈추기"를 누른 뒤에는 다시 자동으로 켜지 않는다. 화면을 떠나거나 멈추면 끈다. 통화용 보정(울림 제거, 잡음 억제, 자동 음량)은 끈다.
-- 합성음(`wwwroot/js/tone.js`)은 지판 지도의 자리 소리와 튜너의 기준음이 함께 쓴다.
+- 합성음(`wwwroot/js/tone.js`)은 지판 지도의 자리 소리, 튜너의 기준음, 음감 훈련의 문제 음이 함께 쓴다.
 
 ## 롱톤 판정 (`Vivi.Core/Practice`, `Pages/BowCheck.razor`)
 
@@ -128,6 +129,20 @@ tools/               개발용 스크립트 (서체 추리기)
 - **화면:** 박 칸, 큰 BPM 숫자(눌러서 직접 입력하는 칸)와 빠르기말, −/+와 막대, 두드려서 맞추기, 박자 칩, 첫 박 강조 스위치, 시작/멈추기.
   - 작은 화면은 시작 버튼을 본문 아래에 붙인다(`position: sticky`). 넓은 화면은 박 칸과 숫자 왼쪽, 조작 오른쪽.
 - 마이크를 쓰는 화면(튜너, 롱톤 판정)이 마이크를 끌 때, 메트로놈이 울리는 중이면 오디오 세션을 `'playback'`으로 돌린다(`pitch-input.js`).
+
+## 음감 훈련 (`Vivi.Core/Quiz`의 `EarRound` · `EarChoice`, `Pages/EarTraining.razor`)
+
+- **방식:** 범위(`AppSettings.EarTrainingRange`) 안에서 짚을 수 있는 음 하나를 소리로만 들려주고 음 이름을 고른다. 도 수·음정 이름 같은 이론은 쓰지 않는다.
+  - 틀(범위 편집, 10문제 / 무한, 진행, 결과와 별)은 다른 퀴즈와 같다. 모드는 `AppSettings.QuizEndless`를 함께 쓴다.
+- `EarChoice`: 답 하나 = 옥타브를 뺀 한 소리. 같은 소리의 다른 표기(C♯ / D♭)는 한 칸으로 묶는다(귀로 구분할 수 없다). 내추럴 이름이 있으면 그것만 적는다.
+  - 답 버튼은 출제 범위에 있는 소리만 나온다(`EarChoice.From(pool)`, 최대 12개). 범위가 난이도다. 답이 둘 미만이면 시작할 수 없다.
+- `EarRound`: `QuizRound`를 감싸고 문제마다 운지 하나를 고른다(`CurrentFingering`). 기준음(`Reference` = 그 현의 개방현)과 정답 화면의 운지 안내에 쓴다.
+- **화면:** 문제에서는 "문제 음 듣기"(몇 번이든)와 "기준음 듣기 · A현 개방"만 보여 준다. 음 이름과 오선보는 숨긴다.
+  - 답하면 맞았는지(색 + 아이콘 + 문구), 오선보, 운지를 보여 준다. 틀리면 "정답 G"와 "고른 C"를 번갈아 들을 수 있다(`EarChoice.SoundNear`: 고른 이름을 문제 음에 가장 가까운 옥타브로 울린다).
+  - 맞혀도 자동으로 넘기지 않는다(오선보와 운지를 볼 시간). "다음"은 작은 화면에서 본문 아래에 붙인다(`position: sticky`).
+  - 기준음 듣기는 시작 화면에서 끌 수 있다(`AppSettings.EarReference`, 기본 켬).
+- **소리:** 합성음(`wwwroot/js/tone.js`의 `playTone`)이고 높이는 `ConcertPitch.FrequencyOf`. 마이크는 쓰지 않는다.
+  - 화면 전용 JS 모듈 없이 `./js/tone.js`를 직접 불러온다(실패하면 `?retry=N`). 메트로놈과 같은 이유다.
 
 ## 디자인 / 스타일 컨벤션
 
