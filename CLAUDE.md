@@ -19,7 +19,8 @@ src/Vivi/            Blazor WASM 앱 (UI, JS interop, 브라우저 API)
   Components/        재사용 컴포넌트
   Layout/            MainLayout, 하단 탭바(NavMenu)
   Pages/             라우트 페이지 (@page)
-  Services/          앱 서비스 (설정, 저장소, 오디오 등)
+  Display/           화면 문구(`UiText`, `MusicText`)와 악보 기호
+  Services/          앱 서비스 (설정, 저장소, 언어, 오디오 등)
   wwwroot/           정적 자산, PWA manifest, 서비스 워커, 공용 JS(`js/`), AudioWorklet(`audio/`)
   Routes.cs          링크용 라우트 상수
 src/Vivi.Core/       순수 C# 도메인 (음, 주파수, 포지션, 퀴즈, 음감 훈련, 튜너 판정, 롱톤 판정, 메트로놈의 빠르기·박자). 브라우저 의존성 금지
@@ -44,6 +45,18 @@ tools/               개발용 스크립트 (서체 추리기)
   - 컴포넌트 전용 JS는 collocated 모듈(`Foo.razor.js`)로 둔다.
   - 모듈을 불러오다 실패하면 다음 시도에는 주소 뒤에 `?retry=N`을 붙인다(브라우저가 실패한 모듈 주소를 기억해 같은 주소로는 다시 받지 않는다). `Tuner`, `BowCheck`의 `GetModuleAsync` 참고.
   - 고빈도 오디오 처리(음 높이 검출, 메트로놈 스케줄링)는 JS의 Web Audio/AudioWorklet에서 처리한다. C#에는 결과값만 넘긴다.
+
+## 언어 (`Display/UiText`, `Services/LanguageService`)
+
+- 화면 언어는 한국어와 영어(`EAppLanguage`). 기본은 기기 언어(`navigator.language`가 `ko`로 시작하면 한국어, 아니면 영어)를 따르고, 설정에서 고르면 `AppSettings.Language`에 저장한다(null = 기기 설정).
+- **화면 문구는 razor나 코드에 직접 적지 않고 `Display/UiText`에 둔다.** 문구마다 두 언어를 나란히 적는다(`L("한국어", "English")`).
+  - 컴포넌트는 `@T.Tuner`처럼 쓴다(`_Imports.razor`의 `@inherits ViviComponentBase`가 `T`를 준다). 그 밖의 코드(`MusicText`, 정적 메서드)는 `UiText.Current`.
+  - 숫자가 들어가거나 어순이 다른 문구는 메서드로 만든다: `T.CentsOff(12, low: true)` → "12센트 낮아요" / "12 cents flat". razor에서 숫자와 단위를 따로 이어 붙이지 않는다.
+  - `aria-label`과 `<PageTitle>`도 같은 표에서 가져온다.
+- 영어는 직역하지 않고 튜너·메트로놈·현악기 연습 앱이 쓰는 말을 따른다: in tune / flat / sharp, cents, reference pitch, tap tempo, time signature, open string, 1st position, 1st finger. 화면 이름은 Fingerboard Map, Note Reading Quiz, Fingering Quiz, Tuner, Long Tones, Metronome, Ear Training.
+- 언어를 바꾸면 `LanguageService`가 `UiText.Current`와 `<html lang>`을 바꾸고, `MainLayout`이 `@key`로 화면 전체를 다시 그린다.
+- 영어 문구는 한국어보다 길다. 문구를 추가하면 영어로 320px에서 줄바꿈과 넘침을 확인한다. 언어에 따라 스타일을 달리해야 하면 `:lang(en)`을 쓴다.
+- 앱이 뜨기 전의 문구(`index.html`의 오류 안내)는 두 언어를 함께 적고 `.only-ko` / `.only-en`으로 하나만 보여 준다. `manifest.webmanifest`는 언어를 나누지 않는다.
 
 ## 음악 도메인 규칙 (`Vivi.Core/Music`)
 

@@ -22,8 +22,8 @@
 
     private string Name => Accidental switch
     {
-        EAccidental.Sharp => "샵",
-        EAccidental.Flat => "플랫",
-        _ => "내추럴",
+        EAccidental.Sharp => T.AccidentalName(EAccidental.Sharp),
+        EAccidental.Flat => T.AccidentalName(EAccidental.Flat),
+        _ => T.AccidentalName(EAccidental.Natural),
     };
 }

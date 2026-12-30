@@ -2,20 +2,20 @@
 <div class="progress">
     @if (Total is { } total)
     {
-        <span class="count num" aria-label="@(total)문제 중 @(Index + 1)번째">@(Index + 1) / @total</span>
-        <div class="bar" role="progressbar" aria-label="진행" aria-valuemin="0" aria-valuemax="@total" aria-valuenow="@Index">
+        <span class="count num" aria-label="@T.ProgressOf(total, Index + 1)">@(Index + 1) / @total</span>
+        <div class="bar" role="progressbar" aria-label="@T.Progress" aria-valuemin="0" aria-valuemax="@total" aria-valuenow="@Index">
             <div class="fill" style="width: @(Index * 100 / Math.Max(total, 1))%"></div>
         </div>
     }
     else
     {
         @* 무한 모드: 끝이 없으므로 진행 바 대신 지금까지의 정답 수를 보여 준다. *@
-        <span class="count num endless" aria-label="무한 모드 @(Index + 1)번째">@(Index + 1) / <InfinityIcon /></span>
-        <span class="tally">@TallyLabel <span class="num">@Correct</span> / <span class="num">@Index</span></span>
+        <span class="count num endless" aria-label="@T.EndlessProgress(Index + 1)">@(Index + 1) / <InfinityIcon /></span>
+        <span class="tally">@(TallyLabel ?? T.CorrectLabel) <span class="num">@Correct</span> / <span class="num">@Index</span></span>
     }
     @if (ShowStreak)
     {
-        <span class="streak @(Streak >= 3 ? "hot" : null)" aria-label="연속 정답 @(Streak)개">
+        <span class="streak @(Streak >= 3 ? "hot" : null)" aria-label="@T.StreakOf(Streak)">
             <StarIcon Filled="Streak > 0" />
             <span class="num">@Streak</span>
         </span>
@@ -44,5 +44,5 @@
 
     /// <summary>무한 모드에서 세는 것의 이름.</summary>
     [Parameter]
-    public string TallyLabel { get; set; } = "정답";
+    public string? TallyLabel { get; set; }
 }

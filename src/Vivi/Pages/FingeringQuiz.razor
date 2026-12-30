@@ -1,17 +1,17 @@
 @page "/quiz/fingering"
 @inject SettingsService SettingsService
 
-<PageTitle>운지 퀴즈 · vivi</PageTitle>
+<PageTitle>@T.PageTitle(T.FingeringQuiz)</PageTitle>
 
-<PageHeader Back Title="운지 퀴즈" Subtitle="현 · 포지션 · 손가락 번호 맞히기" />
+<PageHeader Back Title="@T.FingeringQuiz" Subtitle="@T.FingeringQuizDesc" />
 
 @if (round is null)
 {
     <QuizRangeEditor Value="range" ValueChanged="OnRangeChangedAsync" />
-    <p class="setup-hint">같은 음을 내는 운지가 여러 개면 어느 것이든 정답이에요.</p>
+    <p class="setup-hint">@T.FingeringSetupHint</p>
     <QuizModePicker Endless="endless" EndlessChanged="OnEndlessChangedAsync" />
     <button type="button" class="btn btn-primary quiz-start" disabled="@(pool.Count == 0)" @onclick="Start">
-        @(endless ? "무한 모드 시작" : $"{QuizRound.DefaultLength}문제 시작")
+        @(endless ? T.StartEndless : T.StartRound(QuizRound.DefaultLength))
     </button>
 }
 else if (round.IsFinished)
@@ -27,28 +27,28 @@ else
 
     <div class="quiz-staff">
         <Staff Pitch="target" MinStep="minStep" MaxStep="maxStep" State="state"
-               Label="@(answered ? $"오선보 음표: {target}" : "문제 음표")" />
+               Label="@(answered ? T.StaffNote(target) : T.QuestionNote)" />
     </div>
 
     <p class="quiz-feedback @state.CssClass()" aria-live="polite">
         @if (state == EAnswerState.Correct)
         {
-            <FeedbackIcon State="state" /><span>정답! <PitchLabel Pitch="target" /></span>
+            <FeedbackIcon State="state" /><span>@T.CorrectBang <PitchLabel Pitch="target" /></span>
         }
         else if (state == EAnswerState.Wrong)
         {
-            <FeedbackIcon State="state" /><span>아쉬워요. 이 음은 <PitchLabel Pitch="target" /></span>
+            <FeedbackIcon State="state" /><span>@T.NotQuiteThisIs <PitchLabel Pitch="target" /></span>
         }
         else
         {
-            <span>어디서 짚을까요?</span>
+            <span>@T.WhereToPlay</span>
         }
     </p>
 
     @if (answered)
     {
-        <section class="solutions" aria-label="가능한 운지">
-            <h2>이렇게 짚을 수 있어요</h2>
+        <section class="solutions" aria-label="@T.PossibleFingerings">
+            <h2>@T.YouCanPlayItLikeThis</h2>
             <ul>
                 @foreach (var fingering in solutions)
                 {
@@ -57,21 +57,21 @@ else
                         @MusicText.FingeringText(fingering)
                         @if (fingering == submitted)
                         {
-                            <span class="mine-label">내 답</span>
+                            <span class="mine-label">@T.MyAnswerBadge</span>
                         }
                     </li>
                 }
             </ul>
             @if (state == EAnswerState.Wrong && submitted is { } mine)
             {
-                <p class="my-answer">고른 답: @MusicText.FingeringText(mine)</p>
+                <p class="my-answer">@T.MyAnswer(MusicText.FingeringText(mine))</p>
             }
         </section>
     }
     else
     {
         <div class="field">
-            <h2 id="string-label">현</h2>
+            <h2 id="string-label">@T.StringLabel</h2>
             <div class="strings" role="radiogroup" aria-labelledby="string-label">
                 @foreach (var violinString in EViolinStringExtensions.All)
                 {
@@ -89,7 +89,7 @@ else
         </div>
 
         <div class="field">
-            <h2 id="finger-label">손가락</h2>
+            <h2 id="finger-label">@T.FingerLabel</h2>
             <div class="fingers" role="radiogroup" aria-labelledby="finger-label">
                 @for (var finger = Fingering.OpenFinger; finger <= Fingerboard.FingerCount; finger++)
                 {
@@ -99,7 +99,7 @@ else
                             class="chip finger @(selected ? "selected" : null)" @onclick="() => chosenFinger = f">
                         @if (f == Fingering.OpenFinger)
                         {
-                            <span class="open-label">개방</span>
+                            <span class="open-label">@T.Open</span>
                         }
                         else
                         {
@@ -113,7 +113,7 @@ else
         @if (chosenFinger != Fingering.OpenFinger)
         {
             <div class="field">
-                <h2>포지션</h2>
+                <h2>@T.PositionLabel</h2>
                 @if (positions.Count > 1)
                 {
                     <PositionPicker Value="chosenPosition" ValueChanged="p => chosenPosition = p" Positions="positions" />
@@ -130,20 +130,20 @@ else
         @if (answered)
         {
             <button type="button" class="btn btn-primary" @onclick="Next">
-                @(round.Index + 1 == round.Length ? "결과 보기" : "다음")
+                @(round.Index + 1 == round.Length ? T.SeeResults : T.Next)
             </button>
         }
         else
         {
-            <button type="button" class="btn btn-primary" disabled="@(CurrentAnswer is null)" @onclick="Submit">확인</button>
+            <button type="button" class="btn btn-primary" disabled="@(CurrentAnswer is null)" @onclick="Submit">@T.Check</button>
         }
         @if (round.IsEndless)
         {
-            <button type="button" class="btn" @onclick="Finish">끝내고 결과 보기</button>
+            <button type="button" class="btn" @onclick="Finish">@T.FinishAndResults</button>
         }
         else
         {
-            <button type="button" class="btn quiz-quit" @onclick="BackToSetup">그만하기</button>
+            <button type="button" class="btn quiz-quit" @onclick="BackToSetup">@T.Quit</button>
         }
     </div>
 }

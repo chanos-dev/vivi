@@ -1,17 +1,17 @@
 @* 퀴즈 문제 수: 정해진 한 판(10문제) 또는 무한 모드(그만할 때까지 계속). *@
-<section class="mode" aria-label="문제 수">
-    <h2>문제 수</h2>
-    <div class="choices segmented" role="radiogroup" aria-label="문제 수">
+<section class="mode" aria-label="@T.QuestionCount">
+    <h2>@T.QuestionCount</h2>
+    <div class="choices segmented" role="radiogroup" aria-label="@T.QuestionCount">
         <button type="button" role="radio" aria-checked="@(Endless ? "false" : "true")"
                 class="chip @(Endless ? null : "selected")" @onclick="() => SetAsync(false)">
-            <span class="num">@QuizRound.DefaultLength</span>문제
+            <span class="num">@QuizRound.DefaultLength</span>@T.QuestionsSuffix
         </button>
         <button type="button" role="radio" aria-checked="@(Endless ? "true" : "false")"
                 class="chip @(Endless ? "selected" : null)" @onclick="() => SetAsync(true)">
-            <InfinityIcon />무한
+            <InfinityIcon />@T.Endless
         </button>
     </div>
-    <p class="hint">@(Endless ? "끝내기를 누를 때까지 계속 나와요." : RoundHint)</p>
+    <p class="hint">@(Endless ? T.EndlessHint : RoundHint ?? T.RoundHint)</p>
 </section>
 
 @code {
@@ -23,7 +23,7 @@
 
     /// <summary>정해진 한 판을 골랐을 때의 설명.</summary>
     [Parameter]
-    public string RoundHint { get; set; } = "한 판을 풀면 별로 결과를 알려드려요.";
+    public string? RoundHint { get; set; }
 
     private Task SetAsync(bool value) => value == Endless ? Task.CompletedTask : EndlessChanged.InvokeAsync(value);
 }

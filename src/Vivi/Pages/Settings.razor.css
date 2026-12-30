@@ -46,3 +46,10 @@ h2 {
     gap: var(--space-2);
     margin-top: var(--space-4);
 }
+
+/* "10 cents"처럼 단위가 긴 언어에서도 칸 안에서 줄바꿈되지 않게 한다. */
+.tolerance .chip,
+.language .chip {
+    padding: 0;
+    white-space: nowrap;
+}

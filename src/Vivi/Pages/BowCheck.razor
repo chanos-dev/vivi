@@ -5,21 +5,21 @@
 @inject SettingsService SettingsService
 @inject IJSRuntime JS
 
-<PageTitle>롱톤 판정 · vivi</PageTitle>
+<PageTitle>@T.PageTitle(T.LongTone)</PageTitle>
 
 @* 문제를 푸는 동안에는 설명 줄을 빼서 오선보와 유지 시간 칸이 한 화면에 들어오게 한다. *@
-<PageHeader Back Title="롱톤 판정" Subtitle="@(session is { IsFinished: false } ? null : "보여 준 음을 짚어 3초 동안 정확히 켜기")" />
+<PageHeader Back Title="@T.LongTone" Subtitle="@(session is { IsFinished: false } ? null : T.LongToneSubtitle)" />
 
 @if (session is null)
 {
     <QuizRangeEditor Value="range" ValueChanged="OnRangeChangedAsync" />
-    <QuizModePicker Endless="endless" EndlessChanged="OnEndlessChangedAsync" RoundHint="한 판을 마치면 통과한 수와 오래 걸린 음을 알려드려요." />
+    <QuizModePicker Endless="endless" EndlessChanged="OnEndlessChangedAsync" RoundHint="@T.LongToneRoundHint" />
 
     <dl class="rules">
-        <div><dt>유지 시간</dt><dd><span class="num">@HoldSeconds</span>초</dd></div>
-        <div><dt>정확 구간</dt><dd>±<span class="num">@tolerance</span>센트</dd></div>
+        <div><dt>@T.HoldTime</dt><dd><span class="num">@T.SecondsShort(HoldSeconds)</span></dd></div>
+        <div><dt>@T.ToleranceLabel</dt><dd>±<span class="num">@tolerance</span>@T.CentsSuffix</dd></div>
     </dl>
-    <p class="setup-hint">정확 구간을 벗어나면 0부터 다시 세요. 마이크 소리는 기기 안에서만 쓰고 저장하지 않아요.</p>
+    <p class="setup-hint">@T.LongToneSetupHint</p>
 
     @if (error is not null)
     {
@@ -27,36 +27,36 @@
     }
 
     <button type="button" class="btn btn-primary quiz-start start" disabled="@(pool.Count == 0 || starting)" @onclick="StartAsync">
-        <MicIcon /><span>@(starting ? "마이크를 켜는 중…" : endless ? "무한 모드 시작" : $"{QuizRound.DefaultLength}문제 시작")</span>
+        <MicIcon /><span>@(starting ? T.MicStarting : endless ? T.StartEndless : T.StartRound(QuizRound.DefaultLength))</span>
     </button>
 }
 else if (session.IsFinished)
 {
     <section class="result" aria-live="polite">
-        <h2>@(session.Attempts.Count)문제를 마쳤어요</h2>
+        <h2>@T.FinishedCount(session.Attempts.Count)</h2>
         <p class="score">
             <span class="num big">@session.PassedCount</span>
             <span class="num total">/ @session.Attempts.Count</span>
-            <span>통과</span>
+            <span>@T.PassedLabel</span>
         </p>
 
         <dl class="stats">
-            <div><dt>건너뜀</dt><dd><span class="num">@session.SkippedCount</span>문제</dd></div>
-            <div><dt>평균 걸린 시간</dt><dd>@(session.AverageElapsed is { } average ? Seconds(average) : "–")</dd></div>
-            <div><dt>다시 센 횟수</dt><dd><span class="num">@session.TotalRestarts</span>번</dd></div>
+            <div><dt>@T.Skipped</dt><dd><span class="num">@T.Questions(session.SkippedCount)</span></dd></div>
+            <div><dt>@T.AverageTime</dt><dd>@(session.AverageElapsed is { } average ? Seconds(average) : "–")</dd></div>
+            <div><dt>@T.Restarts</dt><dd><span class="num">@T.Times(session.TotalRestarts)</span></dd></div>
         </dl>
 
         @if (session.Hardest() is { Count: > 0 } hardest)
         {
             <div class="hardest">
-                <h3>오래 걸린 음</h3>
+                <h3>@T.SlowestNotes</h3>
                 <ul>
                     @foreach (var attempt in hardest)
                     {
                         <li>
                             <strong><PitchLabel Pitch="attempt.Pitch" /></strong>
                             <span class="place">@MusicText.FingeringPlace(attempt.Fingering)</span>
-                            <span>@(attempt.Passed ? $"{Seconds(attempt.Elapsed)} · 다시 {attempt.Restarts}번" : "건너뜀")</span>
+                            <span>@(attempt.Passed ? T.AttemptSummary(attempt.Elapsed.TotalSeconds, attempt.Restarts) : T.Skipped)</span>
                         </li>
                     }
                 </ul>
@@ -69,8 +69,8 @@ else if (session.IsFinished)
         }
 
         <div class="actions">
-            <button type="button" class="btn btn-primary" disabled="@starting" @onclick="StartAsync">한 번 더</button>
-            <button type="button" class="btn" @onclick="BackToSetupAsync">범위 바꾸기</button>
+            <button type="button" class="btn btn-primary" disabled="@starting" @onclick="StartAsync">@T.OnceMore</button>
+            <button type="button" class="btn" @onclick="BackToSetupAsync">@T.ChangeRange</button>
         </div>
     </section>
 }
@@ -81,38 +81,38 @@ else
     var passed = hold.State == ELongToneState.Passed;
     var heldSeconds = hold.Held.TotalSeconds;
 
-    <QuizProgress Index="session.Index" Total="session.Length" Correct="session.PassedCount" ShowStreak="false" TallyLabel="통과" />
+    <QuizProgress Index="session.Index" Total="session.Length" Correct="session.PassedCount" ShowStreak="false" TallyLabel="@T.PassedLabel" />
 
     @* 작은 화면: 오선보 → 판정 → 버튼. 넓은 화면(720px 이상): 오선보와 버튼 왼쪽, 판정 오른쪽. *@
     <div class="play">
         <div class="quiz-staff question">
             <Staff Pitch="target" MinStep="minStep" MaxStep="maxStep" State="@(passed ? EAnswerState.Correct : EAnswerState.Unanswered)"
-                   Label="@(passed ? $"오선보 음표: {target}" : "문제 음표")" />
+                   Label="@(passed ? T.StaffNote(target) : T.QuestionNote)" />
             @* 같은 음을 여러 자리에서 짚을 수 있으므로 어느 현, 몇 포지션에서 켤지 함께 알려 준다. 손가락 번호는 운지 보기에서. *@
             <p class="where">
                 <span class="dot string-dot-@MusicText.ToneKey(fingering.String)" aria-hidden="true"></span>
-                <span>@MusicText.FingeringPlace(fingering)에서 켜세요</span>
+                <span>@T.PlayAt(fingering)</span>
             </p>
         </div>
 
-        <section class="judge" aria-label="판정">
+        <section class="judge" aria-label="@T.Judgement">
             <p class="status @StatusClass" aria-live="polite">
                 @if (passed)
                 {
-                    @StatusIcon(CheckPath)<span>통과</span>
+                    @StatusIcon(CheckPath)<span>@T.PassedLabel</span>
                 }
                 else if (reading is not { } r)
                 {
-                    <span>이 음을 켜 보세요</span>
+                    <span>@T.PlayThisNote</span>
                 }
                 else if (r.InTune)
                 {
-                    @StatusIcon(CheckPath)<span>정확해요. 그대로 유지하세요</span>
+                    @StatusIcon(CheckPath)<span>@T.InTuneKeepHolding</span>
                 }
                 else if (r.IsTargetNote)
                 {
                     @StatusIcon(r.Cents < 0 ? UpPath : DownPath)
-                    <span><span class="num">@DisplayCents(r.Cents)</span>센트 @(r.Cents < 0 ? "낮아요" : "높아요")</span>
+                    <span class="num">@T.CentsOff(DisplayCents(r.Cents), r.Cents < 0)</span>
                 }
                 else
                 {
@@ -133,23 +133,23 @@ else
                     @* 들리는 음과 주파수, 목표 주파수. 튜너와 같은 표기다(판정과 눈금은 센트, Hz는 참고). *@
                     <strong><PitchLabel Pitch="heard.Heard" /></strong>
                     <span class="num">@Hz(heard.Hz) Hz</span>
-                    <span class="num">· 목표 @Hz(heard.TargetHz) Hz</span>
+                    <span class="num">· @T.Target @Hz(heard.TargetHz) Hz</span>
                 }
                 else
                 {
-                    <span>소리를 기다리는 중이에요</span>
+                    <span>@T.Waiting</span>
                 }
             </p>
 
             <CentsMeter Cents="@(passed ? passedCents : reading?.Cents)" Tolerance="tolerance" />
 
-            <div class="hold" role="progressbar" aria-label="유지 시간" aria-valuemin="0" aria-valuemax="@HoldSeconds"
+            <div class="hold" role="progressbar" aria-label="@T.HoldTime" aria-valuemin="0" aria-valuemax="@HoldSeconds"
                  aria-valuenow="@heldSeconds.ToString("0.0", CultureInfo.InvariantCulture)">
                 <div class="hold-head">
-                    <span><span class="num">@HoldSeconds</span>초 유지</span>
+                    <span class="num">@T.HoldFor(HoldSeconds)</span>
                     @if (restartNotice)
                     {
-                        <span class="restart">벗어나서 다시 세요</span>
+                        <span class="restart">@T.CountingAgain</span>
                     }
                 </div>
                 <div class="cells @(passed ? "done" : null)">
@@ -158,7 +158,7 @@ else
                         var fill = Math.Clamp(heldSeconds - i, 0, 1);
                         <div class="cell @(fill >= 1 ? "full" : null)">
                             <div class="cell-bar"><div class="cell-fill" style="width: @Pct(fill * 100)"></div></div>
-                            <span class="num">@(i + 1)초</span>
+                            <span class="num">@T.SecondsShort(i + 1)</span>
                         </div>
                     }
                 </div>
@@ -169,14 +169,14 @@ else
             @if (passed)
             {
                 <dl class="rules">
-                    <div><dt>걸린 시간</dt><dd>@Seconds(passedElapsed)</dd></div>
-                    <div><dt>다시 센 횟수</dt><dd><span class="num">@hold.Restarts</span>번</dd></div>
+                    <div><dt>@T.TimeTaken</dt><dd>@Seconds(passedElapsed)</dd></div>
+                    <div><dt>@T.Restarts</dt><dd><span class="num">@T.Times(hold.Restarts)</span></dd></div>
                 </dl>
             }
             else if (showHint)
             {
-                <section class="solutions" aria-label="운지">
-                    <h2>이렇게 짚어요</h2>
+                <section class="solutions" aria-label="@T.FingeringSection">
+                    <h2>@T.HowToFinger</h2>
                     <p class="solution">
                         <span class="dot string-dot-@MusicText.ToneKey(fingering.String)" aria-hidden="true"></span>
                         @MusicText.FingeringText(fingering)
@@ -188,25 +188,25 @@ else
                 @if (passed)
                 {
                     <button type="button" class="btn btn-primary" @onclick="Next">
-                        @(session.Index + 1 == session.Length ? "결과 보기" : "다음 음")
+                        @(session.Index + 1 == session.Length ? T.SeeResults : T.NextNote)
                     </button>
                 }
                 else
                 {
                     <div class="pair">
                         <button type="button" class="btn" aria-pressed="@(showHint ? "true" : "false")" @onclick="() => showHint = !showHint">
-                            @(showHint ? "운지 숨기기" : "운지 보기")
+                            @(showHint ? T.HideFingering : T.ShowFingering)
                         </button>
-                        <button type="button" class="btn" @onclick="SkipAsync">건너뛰기</button>
+                        <button type="button" class="btn" @onclick="SkipAsync">@T.Skip</button>
                     </div>
                 }
                 @if (session.IsEndless)
                 {
-                    <button type="button" class="btn" @onclick="FinishAsync">끝내고 결과 보기</button>
+                    <button type="button" class="btn" @onclick="FinishAsync">@T.FinishAndResults</button>
                 }
                 else
                 {
-                    <button type="button" class="btn quiz-quit" @onclick="BackToSetupAsync">그만하기</button>
+                    <button type="button" class="btn quiz-quit" @onclick="BackToSetupAsync">@T.Quit</button>
                 }
             </div>
         </div>
@@ -517,30 +517,14 @@ else
     }
 
     /// <summary>목표와 다른 음이 들릴 때의 안내. 음수면 들리는 음이 목표보다 낮다.</summary>
-    private static string OffText(int semitonesOff)
-    {
-        var distance = Math.Abs(semitonesOff) switch
-        {
-            1 => "반음",
-            2 => "온음",
-            12 => "한 옥타브",
-            _ => null,
-        };
-        return (distance, semitonesOff < 0) switch
-        {
-            (null, true) => "목표보다 많이 낮은 음이에요",
-            (null, false) => "목표보다 많이 높은 음이에요",
-            ({ } d, true) => $"{d} 낮아요. 조금 올려 보세요",
-            ({ } d, false) => $"{d} 높아요. 조금 낮춰 보세요",
-        };
-    }
+    private static string OffText(int semitonesOff) => T.OffBy(semitonesOff);
 
     /// <summary>화면에 쓰는 정수 센트(크기). 튜너와 같은 규칙이다.</summary>
     private int DisplayCents(double cents) => TunerReading.DisplayCentsOf(cents, tolerance);
 
     private static string Hz(double hz) => hz.ToString("0.0", CultureInfo.InvariantCulture);
 
-    private static string Seconds(TimeSpan time) => time.TotalSeconds.ToString("0.0", CultureInfo.InvariantCulture) + "초";
+    private static string Seconds(TimeSpan time) => T.SecondsValue(time.TotalSeconds);
 
     private static string Pct(double value) => value.ToString("0.#", CultureInfo.InvariantCulture) + "%";
 
@@ -551,11 +535,11 @@ else
 
     private static string ErrorText(string reason) => reason switch
     {
-        "denied" => "마이크 사용이 허용되지 않았어요. 브라우저나 기기 설정에서 마이크를 허용한 뒤 다시 눌러 주세요.",
-        "insecure" => "이 주소에서는 마이크를 쓸 수 없어요. 마이크는 HTTPS 주소에서만 동작해요.",
-        "unavailable" => "마이크를 찾지 못했어요. 마이크가 연결되어 있는지 확인해 주세요.",
-        "load" => "필요한 파일을 불러오지 못했어요. 잠시 뒤에 다시 눌러 주세요.",
-        _ => "이 브라우저에서는 롱톤 판정을 쓸 수 없어요.",
+        "denied" => T.MicDenied,
+        "insecure" => T.MicInsecure,
+        "unavailable" => T.MicUnavailable,
+        "load" => T.MicLoad,
+        _ => T.LongToneUnsupported,
     };
 
     public async ValueTask DisposeAsync()

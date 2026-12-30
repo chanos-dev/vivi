@@ -116,6 +116,17 @@
     font-weight: 600;
 }
 
+/* 영어 문구("D string · 1st position · 1st finger")는 길어서 좁은 화면에서 두 줄로 나눈다. */
+:lang(en) .badge {
+    align-items: baseline;
+    white-space: normal;
+}
+
+/* 구획 선택의 글자("Fingers")가 칸 안에서 줄바꿈되지 않게 한다. 자리가 모자라면 도구 줄이 두 줄이 된다. */
+.segmented .chip {
+    white-space: nowrap;
+}
+
 .badge::before {
     content: "";
     flex: none;

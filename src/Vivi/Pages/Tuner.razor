@@ -5,16 +5,16 @@
 @inject SettingsService SettingsService
 @inject IJSRuntime JS
 
-<PageTitle>튜너 · vivi</PageTitle>
+<PageTitle>@T.PageTitle(T.Tuner)</PageTitle>
 
-<PageHeader Title="튜너" Subtitle="@($"기준음 A4 = {concertPitch.A4Hz:0.#} Hz · 정확 구간 {tolerance}센트 이내")" />
+<PageHeader Title="@T.Tuner" Subtitle="@T.TunerSubtitle(concertPitch.A4Hz, tolerance)" />
 
 @if (!listening)
 {
     <section class="start-card">
         <span class="start-icon"><MicIcon /></span>
-        <h2>마이크로 소리를 들어요</h2>
-        <p>시작을 누르면 마이크를 켜요.<br />소리는 기기 안에서만 쓰고 저장하지 않아요.</p>
+        <h2>@T.MicTitle</h2>
+        <p>@T.MicBody1<br />@T.MicBody2</p>
     </section>
 
     @if (error is not null)
@@ -23,7 +23,7 @@
     }
 
     <button type="button" class="btn btn-primary start" disabled="@starting" @onclick="StartAsync">
-        <MicIcon /><span>@(starting ? "마이크를 켜는 중…" : "튜너 시작")</span>
+        <MicIcon /><span>@(starting ? T.MicStarting : T.StartTuner)</span>
     </button>
 }
 else
@@ -32,7 +32,7 @@ else
     @* 작은 화면: 미터 카드 + 기준음 버튼(가장 가까운 현). 넓은 화면(720px 이상): 미터 카드 한 줄, 그 아래 현별 기준음 한 줄. *@
     <div class="tuner">
         <div class="main">
-            <section class="meter-card" aria-label="음정">
+            <section class="meter-card" aria-label="@T.PitchSection">
                 <div class="note @(shown is null ? "waiting" : null)">
                     @if (shown is { } r)
                     {
@@ -50,17 +50,17 @@ else
                         @StatusIcon(current.State)
                         @if (current.State == ETunerState.InTune)
                         {
-                            <span>정확해요</span>
+                            <span>@T.InTune</span>
                         }
                         else
                         {
-                            <span><span class="num">@current.DisplayCents</span>센트 @(current.State == ETunerState.Low ? "낮아요" : "높아요")</span>
+                            <span class="num">@T.CentsOff(current.DisplayCents, current.State == ETunerState.Low)</span>
                         }
                     </p>
                 }
                 else
                 {
-                    <p class="status idle"><span>소리를 기다리는 중이에요</span></p>
+                    <p class="status idle"><span>@T.Waiting</span></p>
                 }
 
                 <CentsMeter Cents="shown?.Cents" Tolerance="tolerance" />
@@ -75,13 +75,13 @@ else
                         </svg>
                         <span @ref="traceDot" class="trace-dot @(shown is { } t ? StateClass(t.State) : "off")" hidden></span>
                     </div>
-                    <div class="scale"><span><span class="num">@TraceSeconds</span>초 전</span><span>지금</span></div>
+                    <div class="scale"><span class="num">@T.SecondsAgo(TraceSeconds)</span><span>@T.Now</span></div>
                 </div>
 
                 <p class="hz num">
                     @if (shown is { } h)
                     {
-                        <span>@h.Hz.ToString("0.0") Hz</span><small> · 목표 @h.TargetHz.ToString("0.0") Hz</small>
+                        <span>@h.Hz.ToString("0.0") Hz</span><small> · @T.Target @h.TargetHz.ToString("0.0") Hz</small>
                     }
                     else
                     {
@@ -91,20 +91,20 @@ else
             </section>
 
             <div class="actions">
-                <button type="button" class="btn reference" aria-label="@MusicText.StringName(heardString) 기준음 듣기"
+                <button type="button" class="btn reference" aria-label="@T.PlayReferenceOf(heardString)"
                         @onclick="() => PlayReferenceAsync(heardString)">
-                    <SpeakerIcon /><span>@MusicText.StringName(heardString) 기준음</span>
+                    <SpeakerIcon /><span>@T.ReferenceToneOf(heardString)</span>
                 </button>
-                <button type="button" class="btn quiz-quit" @onclick="StopAsync">멈추기</button>
+                <button type="button" class="btn quiz-quit" @onclick="StopAsync">@T.Stop</button>
             </div>
         </div>
 
-        <aside class="string-panel" aria-label="기준음 듣기">
-            <h2>기준음 듣기</h2>
+        <aside class="string-panel" aria-label="@T.ReferenceTones">
+            <h2>@T.ReferenceTones</h2>
             @foreach (var violinString in EViolinStringExtensions.All)
             {
                 var s = violinString;
-                <button type="button" class="string-item" aria-label="@MusicText.StringName(s) 기준음 듣기"
+                <button type="button" class="string-item" aria-label="@T.PlayReferenceOf(s)"
                         @onclick="() => PlayReferenceAsync(s)">
                     <span class="dot string-dot-@MusicText.ToneKey(s)" aria-hidden="true"></span>
                     <span class="string-name"><PitchLabel Pitch="s.OpenPitch()" /></span>
@@ -112,7 +112,7 @@ else
                     <SpeakerIcon />
                 </button>
             }
-            <button type="button" class="btn quiz-quit" @onclick="StopAsync">멈추기</button>
+            <button type="button" class="btn quiz-quit" @onclick="StopAsync">@T.Stop</button>
         </aside>
     </div>
 }
@@ -312,12 +312,12 @@ else
 
     private static string ErrorText(string reason) => reason switch
     {
-        "denied" => "마이크 사용이 허용되지 않았어요. 브라우저나 기기 설정에서 마이크를 허용한 뒤 다시 눌러 주세요.",
-        "insecure" => "이 주소에서는 마이크를 쓸 수 없어요. 마이크는 HTTPS 주소에서만 동작해요.",
-        "unavailable" => "마이크를 찾지 못했어요. 마이크가 연결되어 있는지 확인해 주세요.",
-        "load" => "필요한 파일을 불러오지 못했어요. 잠시 뒤에 다시 눌러 주세요.",
-        "blocked" => "소리 입력을 시작하지 못했어요. 다시 눌러 주세요.",
-        _ => "이 브라우저에서는 튜너를 쓸 수 없어요.",
+        "denied" => T.MicDenied,
+        "insecure" => T.MicInsecure,
+        "unavailable" => T.MicUnavailable,
+        "load" => T.MicLoad,
+        "blocked" => T.MicBlocked,
+        _ => T.TunerUnsupported,
     };
 
     private static string Num(double value) => value.ToString("0.##", CultureInfo.InvariantCulture);

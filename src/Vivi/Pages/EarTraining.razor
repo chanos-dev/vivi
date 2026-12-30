@@ -3,9 +3,9 @@
 @inject IJSRuntime JS
 @inject SettingsService SettingsService
 
-<PageTitle>음감 훈련 · vivi</PageTitle>
+<PageTitle>@T.PageTitle(T.EarTraining)</PageTitle>
 
-<PageHeader Back Title="음감 훈련" Subtitle="@(round is null ? "짚은 자리의 소리를 듣고 음 이름 맞히기" : null)" />
+<PageHeader Back Title="@T.EarTraining" Subtitle="@(round is null ? T.EarSubtitle : null)" />
 
 @if (round is null)
 {
@@ -15,8 +15,8 @@
         <button type="button" class="reference-toggle @(reference ? "on" : null)" role="switch"
                 aria-checked="@(reference ? "true" : "false")" @onclick="ToggleReferenceAsync">
             <span class="toggle-text">
-                <span class="toggle-title">기준음 듣기</span>
-                <span class="toggle-hint">문제 음을 짚는 현의 개방현 소리를 들어 비교할 수 있어요.</span>
+                <span class="toggle-title">@T.ReferenceTone</span>
+                <span class="toggle-hint">@T.ReferenceToneHint</span>
             </span>
             <span class="switch" aria-hidden="true"></span>
         </button>
@@ -24,11 +24,11 @@
 
     <QuizModePicker Endless="endless" EndlessChanged="OnEndlessChangedAsync" />
     <button type="button" class="btn btn-primary quiz-start" disabled="@(!canStart)" @onclick="StartAsync">
-        @(endless ? "무한 모드 시작" : $"{QuizRound.DefaultLength}문제 시작")
+        @(endless ? T.StartEndless : T.StartRound(QuizRound.DefaultLength))
     </button>
     @if (!canStart)
     {
-        <p class="setup-hint">고를 음이 둘 이상 있어야 해요. 범위를 넓혀 주세요.</p>
+        <p class="setup-hint">@T.NeedTwoNotes</p>
     }
 }
 else if (round.IsFinished)
@@ -44,22 +44,22 @@ else
     <QuizProgress Index="round.Round.Index" Total="round.Round.Length" Correct="round.Round.CorrectCount" Streak="round.Round.Streak" />
 
     <div class="board">
-        <section class="listen card" aria-label="@(answered ? "정답" : "문제")">
+        <section class="listen card" aria-label="@(answered ? T.AnswerSection : T.QuestionSection)">
             @if (answered)
             {
                 <p class="quiz-feedback @state.CssClass()" aria-live="polite">
                     <FeedbackIcon State="state" />
                     @if (state == EAnswerState.Correct)
                     {
-                        <span>맞았어요. <PitchLabel Pitch="target" ShowOctave="false" /></span>
+                        <span>@T.CorrectDot <PitchLabel Pitch="target" ShowOctave="false" /></span>
                     }
                     else
                     {
-                        <span>아쉬워요. 정답은 <PitchLabel Pitch="target" ShowOctave="false" /></span>
+                        <span>@T.NotQuiteAnswerIs <PitchLabel Pitch="target" ShowOctave="false" /></span>
                     }
                 </p>
                 <div class="answer-staff">
-                    <Staff Pitch="target" State="state" Label="@($"오선보 음표: {target}")" />
+                    <Staff Pitch="target" State="state" Label="@T.StaffNote(target)" />
                 </div>
                 <p class="place">
                     <span class="dot string-dot-@MusicText.ToneKey(fingering.String)" aria-hidden="true"></span>
@@ -70,17 +70,17 @@ else
                         <SpeakerIcon />
                         @if (state == EAnswerState.Wrong)
                         {
-                            <span>정답 <PitchLabel Pitch="target" ShowOctave="false" /></span>
+                            <span>@T.AnswerWord <PitchLabel Pitch="target" ShowOctave="false" /></span>
                         }
                         else
                         {
-                            <span>다시 듣기</span>
+                            <span>@T.PlayAgain</span>
                         }
                     </button>
                     @if (state == EAnswerState.Wrong && chosen is { } mine)
                     {
                         <button type="button" class="btn" @onclick="() => PlayAsync(mine.SoundNear(target))">
-                            <SpeakerIcon /><span>고른 <PitchLabel Pitch="mine.SoundNear(target) with { Letter = mine.Names[0].Letter, Accidental = mine.Names[0].Accidental }" ShowOctave="false" /></span>
+                            <SpeakerIcon /><span>@T.ChosenWord <PitchLabel Pitch="mine.SoundNear(target) with { Letter = mine.Names[0].Letter, Accidental = mine.Names[0].Accidental }" ShowOctave="false" /></span>
                         </button>
                     }
                 </div>
@@ -89,23 +89,22 @@ else
             {
                 <button type="button" class="question-tone" @onclick="() => PlayAsync(target)">
                     <span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
-                    <span class="tone-title">문제 음 듣기</span>
-                    <span class="tone-hint">몇 번이든 다시 들을 수 있어요</span>
+                    <span class="tone-title">@T.PlayQuestion</span>
+                    <span class="tone-hint">@T.PlayQuestionHint</span>
                 </button>
                 @if (reference)
                 {
                     <button type="button" class="btn reference" @onclick="() => PlayAsync(round.Reference)">
                         <SpeakerIcon />
-                        <span>기준음 듣기</span>
                         <span class="dot string-dot-@MusicText.ToneKey(fingering.String)" aria-hidden="true"></span>
-                        <span>@MusicText.StringName(fingering.String) 개방</span>
+                        <span>@T.OpenString(fingering.String)</span>
                     </button>
                 }
             }
         </section>
 
         <section class="answer">
-            <h2 id="ear-question">@(answered ? "고른 답" : "어떤 음인가요?")</h2>
+            <h2 id="ear-question">@(answered ? T.YourAnswer : T.WhichNote)</h2>
             <div class="choices" role="group" aria-labelledby="ear-question">
                 @foreach (var choice in round.Choices)
                 {
@@ -129,18 +128,18 @@ else
         @if (answered)
         {
             <div class="next-row">
-                <button type="button" class="btn btn-primary" @onclick="NextAsync">다음</button>
+                <button type="button" class="btn btn-primary" @onclick="NextAsync">@T.Next</button>
             </div>
         }
 
         <div class="quiz-footer">
             @if (round.Round.IsEndless)
             {
-                <button type="button" class="btn" @onclick="Finish">끝내고 결과 보기</button>
+                <button type="button" class="btn" @onclick="Finish">@T.FinishAndResults</button>
             }
             else
             {
-                <button type="button" class="btn quiz-quit" @onclick="BackToSetup">그만하기</button>
+                <button type="button" class="btn quiz-quit" @onclick="BackToSetup">@T.Quit</button>
             }
         </div>
     </div>

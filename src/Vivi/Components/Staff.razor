@@ -7,7 +7,7 @@
     var height = (top - bottom) * StepUnits;
     double Y(int step) => (top - step) * StepUnits;
 }
-<svg class="staff @State.CssClass()" viewBox="0 0 @Width @height" role="img" aria-label="@Label">
+<svg class="staff @State.CssClass()" viewBox="0 0 @Width @height" role="img" aria-label="@(Label ?? T.Staff)">
     @foreach (var line in TrebleStaff.LineSteps)
     {
         <line class="staff-line" x1="@Margin" x2="@(Width - Margin)" y1="@Y(line)" y2="@Y(line)" />
@@ -70,7 +70,7 @@
     public EAnswerState State { get; set; }
 
     [Parameter]
-    public string Label { get; set; } = "오선보";
+    public string? Label { get; set; }
 
     private static (string? Path, double Width) AccidentalGlyph(EAccidental accidental) => accidental switch
     {

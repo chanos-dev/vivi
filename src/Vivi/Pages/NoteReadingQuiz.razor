@@ -2,16 +2,16 @@
 @implements IDisposable
 @inject SettingsService SettingsService
 
-<PageTitle>음 읽기 퀴즈 · vivi</PageTitle>
+<PageTitle>@T.PageTitle(T.NoteReading)</PageTitle>
 
-<PageHeader Back Title="음 읽기 퀴즈" Subtitle="오선보의 음 이름 맞히기" />
+<PageHeader Back Title="@T.NoteReading" Subtitle="@T.NoteReadingDesc" />
 
 @if (round is null)
 {
     <QuizRangeEditor Value="range" ValueChanged="OnRangeChangedAsync" />
     <QuizModePicker Endless="endless" EndlessChanged="OnEndlessChangedAsync" />
     <button type="button" class="btn btn-primary quiz-start" disabled="@(pool.Count == 0)" @onclick="Start">
-        @(endless ? "무한 모드 시작" : $"{QuizRound.DefaultLength}문제 시작")
+        @(endless ? T.StartEndless : T.StartRound(QuizRound.DefaultLength))
     </button>
 }
 else if (round.IsFinished)
@@ -26,27 +26,27 @@ else
 
     <div class="quiz-staff">
         <Staff Pitch="target" MinStep="minStep" MaxStep="maxStep" State="state"
-               Label="@(state == EAnswerState.Unanswered ? "문제 음표" : $"오선보 음표: {target}")" />
+               Label="@(state == EAnswerState.Unanswered ? T.QuestionNote : T.StaffNote(target))" />
     </div>
 
     <p class="quiz-feedback @state.CssClass()" aria-live="polite">
         @if (state == EAnswerState.Correct)
         {
-            <FeedbackIcon State="state" /><span>정답! <PitchLabel Pitch="target" /></span>
+            <FeedbackIcon State="state" /><span>@T.CorrectBang <PitchLabel Pitch="target" /></span>
         }
         else if (state == EAnswerState.Wrong)
         {
-            <FeedbackIcon State="state" /><span>정답은 <PitchLabel Pitch="target" /></span>
+            <FeedbackIcon State="state" /><span>@T.AnswerIs <PitchLabel Pitch="target" /></span>
         }
         else
         {
-            <span>이 음의 이름은?</span>
+            <span>@T.WhatNote</span>
         }
     </p>
 
     @if (range.IncludeAccidentals)
     {
-        <div class="accidentals segmented" role="radiogroup" aria-label="임시표">
+        <div class="accidentals segmented" role="radiogroup" aria-label="@T.Accidental">
             @foreach (var accidental in AccidentalChoices)
             {
                 var a = accidental;
@@ -59,7 +59,7 @@ else
         </div>
     }
 
-    <div class="letters" role="group" aria-label="음 이름">
+    <div class="letters" role="group" aria-label="@T.NoteName">
         @foreach (var letter in Enum.GetValues<ENoteLetter>())
         {
             var l = letter;
@@ -73,15 +73,15 @@ else
     <div class="quiz-footer">
         @if (state == EAnswerState.Wrong)
         {
-            <button type="button" class="btn btn-primary" @onclick="Next">다음</button>
+            <button type="button" class="btn btn-primary" @onclick="Next">@T.Next</button>
         }
         @if (round.IsEndless)
         {
-            <button type="button" class="btn" @onclick="Finish">끝내고 결과 보기</button>
+            <button type="button" class="btn" @onclick="Finish">@T.FinishAndResults</button>
         }
         else
         {
-            <button type="button" class="btn quiz-quit" @onclick="BackToSetup">그만하기</button>
+            <button type="button" class="btn quiz-quit" @onclick="BackToSetup">@T.Quit</button>
         }
     </div>
 }

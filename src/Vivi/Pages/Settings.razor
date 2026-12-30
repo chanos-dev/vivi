@@ -1,21 +1,22 @@
 @page "/settings"
 @inject SettingsService SettingsService
+@inject LanguageService LanguageService
 
-<PageTitle>설정 · vivi</PageTitle>
+<PageTitle>@T.PageTitle(T.Settings)</PageTitle>
 
-<PageHeader Title="설정" />
+<PageHeader Title="@T.Settings" />
 
 <section class="setting">
     <div class="setting-head">
-        <h2>기준음 (A4)</h2>
-        <p class="hint">튜너, 롱톤 판정, 음감 훈련이 이 값을 기준으로 동작합니다.</p>
+        <h2>@T.ReferencePitch</h2>
+        <p class="hint">@T.ReferencePitchHint</p>
     </div>
 
     <div class="stepper">
-        <button type="button" class="btn btn-icon" aria-label="1 Hz 낮추기"
+        <button type="button" class="btn btn-icon" aria-label="@T.LowerHz"
                 disabled="@(a4Hz <= ConcertPitch.MinHz)" @onclick="() => SetA4Async(a4Hz - 1)"><StepIcon /></button>
         <output class="value num" aria-live="polite">@a4Hz.ToString("0.#") <small>Hz</small></output>
-        <button type="button" class="btn btn-icon" aria-label="1 Hz 높이기"
+        <button type="button" class="btn btn-icon" aria-label="@T.RaiseHz"
                 disabled="@(a4Hz >= ConcertPitch.MaxHz)" @onclick="() => SetA4Async(a4Hz + 1)"><StepIcon Increase="true" /></button>
     </div>
 
@@ -30,23 +31,53 @@
 
 <section class="setting">
     <div class="setting-head">
-        <h2>튜너 정확 구간</h2>
-        <p class="hint">목표 음에서 이만큼 벗어나도 정확으로 봐요. 숫자가 작을수록 엄격해요.</p>
+        <h2>@T.ToleranceTitle</h2>
+        <p class="hint">@T.ToleranceHint</p>
     </div>
 
-    <div class="tolerance segmented" role="radiogroup" aria-label="튜너 정확 구간">
+    <div class="tolerance segmented" role="radiogroup" aria-label="@T.ToleranceTitle">
         @foreach (var option in TunerTolerance.Options)
         {
             var o = option;
             <button type="button" role="radio" aria-checked="@(o == tolerance ? "true" : "false")"
                     class="chip @(o == tolerance ? "selected" : null)" @onclick="() => SetToleranceAsync(o)">
-                <span class="num">@o</span>센트
+                <span class="num">@o</span>@T.CentsSuffix
+            </button>
+        }
+    </div>
+</section>
+
+<section class="setting">
+    <div class="setting-head">
+        @* 다른 언어를 쓰는 사람도 찾을 수 있게 제목에 두 언어를 함께 적는다. *@
+        <h2>언어 · Language</h2>
+        <p class="hint">@T.LanguageHint</p>
+    </div>
+
+    <div class="language segmented" role="radiogroup" aria-label="@T.LanguageTitle">
+        @foreach (var option in LanguageOptions)
+        {
+            var o = option;
+            var selected = o == LanguageService.Choice;
+            <button type="button" role="radio" aria-checked="@(selected ? "true" : "false")"
+                    class="chip @(selected ? "selected" : null)" @onclick="() => LanguageService.SetAsync(o)">
+                @LanguageName(o)
             </button>
         }
     </div>
 </section>
 
 @code {
+    private static readonly EAppLanguage?[] LanguageOptions = [null, EAppLanguage.Korean, EAppLanguage.English];
+
+    /// <summary>언어 이름은 그 언어로 적는다(화면 언어와 상관없이 찾을 수 있게).</summary>
+    private static string LanguageName(EAppLanguage? language) => language switch
+    {
+        EAppLanguage.Korean => "한국어",
+        EAppLanguage.English => "English",
+        _ => T.LanguageDevice,
+    };
+
     private static readonly double[] Presets = [440, 441, 442, 443];
 
     private double a4Hz;

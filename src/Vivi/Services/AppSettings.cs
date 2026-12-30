@@ -13,6 +13,9 @@ public sealed record AppSettings
 {
     public double A4Hz { get; init; } = ConcertPitch.DefaultHz;
 
+    /// <summary>화면 언어. null이면 기기 언어를 따른다.</summary>
+    public EAppLanguage? Language { get; init; }
+
     /// <summary>음 읽기 퀴즈의 출제 범위.</summary>
     public QuizRange NoteReadingRange { get; init; } = QuizRange.Default;
 

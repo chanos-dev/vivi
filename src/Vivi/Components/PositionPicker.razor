@@ -2,12 +2,12 @@
 @inject IJSRuntime JS
 
 <div class="picker" @ref="root">
-    <button type="button" class="arrow arrow-left" aria-label="낮은 포지션 더 보기" tabindex="-1"
+    <button type="button" class="arrow arrow-left" aria-label="@T.MoreLowerPositions" tabindex="-1"
             @onclick="() => ScrollAsync(-1)">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
     </button>
 
-    <div class="scroller" role="radiogroup" aria-label="포지션 선택">
+    <div class="scroller" role="radiogroup" aria-label="@T.ChoosePosition">
         @foreach (var position in Positions ?? Position.All)
         {
             var selected = position == Value;
@@ -20,7 +20,7 @@
         }
     </div>
 
-    <button type="button" class="arrow arrow-right" aria-label="높은 포지션 더 보기" tabindex="-1"
+    <button type="button" class="arrow arrow-right" aria-label="@T.MoreHigherPositions" tabindex="-1"
             @onclick="() => ScrollAsync(1)">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
     </button>

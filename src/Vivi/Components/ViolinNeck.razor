@@ -11,7 +11,7 @@
                 <button type="button" class="string-head @MusicText.ToneKey(v) @(isOpenSelected ? "selected" : null)"
                         style="left: @Pct(StringX(v, windowStart))"
                         aria-pressed="@(isOpenSelected ? "true" : "false")"
-                        aria-label="@MusicText.StringName(v) 개방현 @v.OpenPitch()"
+                        aria-label="@T.OpenStringAria(v, v.OpenPitch())"
                         @onclick="() => OpenSelected.InvokeAsync(v)"><span class="head-dot" aria-hidden="true"></span>@v</button>
             }
         </div>
@@ -124,7 +124,7 @@
 
     private static string MarkerLabel(NeckMarker marker) =>
         $"{MusicText.StringName(marker.String)} " +
-        string.Join(", ", marker.Entries.Select(e => $"{MusicText.FingerName(e.Finger)} 손가락 {e.Pitch}"));
+        string.Join(", ", marker.Entries.Select(e => UiText.Current.FingerPitch(e.Finger, e.Pitch)));
 
     private static string Num(double value) => value.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
 

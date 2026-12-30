@@ -3,9 +3,9 @@
 @implements IAsyncDisposable
 @inject MetronomeService MetronomeService
 
-<PageTitle>메트로놈 · vivi</PageTitle>
+<PageTitle>@T.PageTitle(T.Metronome)</PageTitle>
 
-<PageHeader Title="메트로놈" />
+<PageHeader Title="@T.Metronome" />
 
 @{
     var signature = MetronomeService.Signature;
@@ -15,9 +15,9 @@
 }
 
 <div class="metronome">
-    <section class="pulse" aria-label="박과 빠르기">
+    <section class="pulse" aria-label="@T.BeatsAndTempo">
         @* 박 칸: 박자만큼 칸이 있고, 울리는 박의 칸을 metronome.js가 켠다(data-on). 첫 박은 칸이 더 높다. *@
-        <div class="beats" @ref="beatsElement" role="img" aria-label="@($"{signature.Key} 박자, 한 마디에 {signature.Beats}박")">
+        <div class="beats" @ref="beatsElement" role="img" aria-label="@T.SignatureAria(signature.Key, signature.Beats)">
             @for (var i = 0; i < signature.Beats; i++)
             {
                 var accent = signature.AccentOf(i, accentFirst);
@@ -30,24 +30,24 @@
         @* 숫자를 눌러 직접 입력한다. 입력을 마치면(Enter, 다른 곳 누르기) 범위 안으로 맞춰 적용한다. *@
         <p class="tempo">
             <input class="bpm num" type="text" inputmode="numeric" maxlength="3" autocomplete="off" enterkeyhint="done"
-                   aria-label="빠르기 (BPM). 눌러서 직접 입력" value="@bpm" @key="bpmInputKey" @onchange="TypeAsync"
+                   aria-label="@T.TempoInput" value="@bpm" @key="bpmInputKey" @onchange="TypeAsync"
                    onfocus="this.select()" onkeydown="if (event.key === 'Enter') this.blur()" />
             <span class="unit">BPM</span>
         </p>
         <p class="marking">@MusicText.TempoName(Tempo.MarkingOf(bpm))</p>
     </section>
 
-    <section class="speed" aria-label="빠르기 조절">
+    <section class="speed" aria-label="@T.TempoControls">
         <div class="slide">
-            <button type="button" class="btn btn-icon" aria-label="1 BPM 느리게"
+            <button type="button" class="btn btn-icon" aria-label="@T.Slower"
                     disabled="@(bpm <= Tempo.MinBpm)" @onclick="() => MetronomeService.SetBpmAsync(bpm - 1)"><StepIcon /></button>
             <div class="range-wrap">
                 <span class="range-track" aria-hidden="true"></span>
                 <span class="range-fill" aria-hidden="true" style="width: calc(12px + (100% - 24px) * @Fraction(bpm))"></span>
                 <input class="range" type="range" min="@Tempo.MinBpm" max="@Tempo.MaxBpm" step="1" value="@bpm"
-                       aria-label="빠르기 (BPM)" @oninput="e => SlideAsync(e, save: false)" @onchange="e => SlideAsync(e, save: true)" />
+                       aria-label="@T.TempoBpm" @oninput="e => SlideAsync(e, save: false)" @onchange="e => SlideAsync(e, save: true)" />
             </div>
-            <button type="button" class="btn btn-icon" aria-label="1 BPM 빠르게"
+            <button type="button" class="btn btn-icon" aria-label="@T.Faster"
                     disabled="@(bpm >= Tempo.MaxBpm)" @onclick="() => MetronomeService.SetBpmAsync(bpm + 1)"><StepIcon Increase="true" /></button>
         </div>
         @* 박에 맞춰 두드리면 그 간격으로 빠르기를 잡는다. 누르는 순간을 재야 하므로 pointerdown을 쓴다(키보드는 click). *@
@@ -59,24 +59,24 @@
             <span aria-live="polite">
                 @if (tapCount == 0)
                 {
-                    <text>두드려서 빠르기 맞추기</text>
+                    <text>@T.TapTempo</text>
                 }
                 else if (tapCount == 1)
                 {
-                    <text>박에 맞춰 계속 두드리세요</text>
+                    <text>@T.KeepTapping</text>
                 }
                 else
                 {
-                    <text><span class="num">@tapCount</span>번 두드림 · <span class="num">@bpm</span> BPM</text>
+                    <span class="num">@T.Taps(tapCount, bpm)</span>
                 }
             </span>
         </button>
     </section>
 
-    <section class="options" aria-label="박자와 강박">
+    <section class="options" aria-label="@T.SignatureAndAccent">
         <div class="field">
-            <h2 class="label">박자</h2>
-            <div class="signatures" role="radiogroup" aria-label="박자">
+            <h2 class="label">@T.TimeSignature</h2>
+            <div class="signatures" role="radiogroup" aria-label="@T.TimeSignature">
                 @foreach (var option in TimeSignature.Options)
                 {
                     var o = option;
@@ -90,8 +90,8 @@
         <button type="button" class="accent-toggle @(accentOn ? "on" : null)" role="switch" disabled="@(!signature.HasAccent)"
                 aria-checked="@(accentOn ? "true" : "false")" @onclick="() => MetronomeService.SetAccentFirstAsync(!accentFirst)">
             <span class="accent-text">
-                <span class="accent-title">첫 박 강조</span>
-                <span class="accent-hint">@(signature.HasAccent ? "첫 박을 더 높은 소리로 내요" : "1/4은 모든 박이 같은 소리예요")</span>
+                <span class="accent-title">@T.AccentTitle</span>
+                <span class="accent-hint">@(signature.HasAccent ? T.AccentHintOn : T.AccentHintNone)</span>
             </span>
             <span class="switch" aria-hidden="true"></span>
         </button>
@@ -100,15 +100,15 @@
     <div class="start-row">
         @if (failed)
         {
-            <p class="error" role="alert">소리를 시작하지 못했어요. 다시 눌러 주세요.</p>
+            <p class="error" role="alert">@T.SoundFailed</p>
         }
         <button type="button" class="btn btn-primary start" @onclick="ToggleAsync">
             <svg viewBox="0 0 24 24" aria-hidden="true">
                 <path d="@(running ? "M7 7h10v10H7z" : "M8 5.5v13l11-6.5z")" />
             </svg>
-            @(running ? "멈추기" : "시작")
+            @(running ? T.Stop : T.Start)
         </button>
-        <p class="note">다른 화면으로 옮겨도 계속 울려요.</p>
+        <p class="note">@T.KeepsPlaying</p>
     </div>
 </div>
 

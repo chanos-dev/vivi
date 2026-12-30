@@ -3,15 +3,15 @@
 @inject IJSRuntime JS
 
 <button type="button" class="chip key-button @(Value.IsNone ? null : "set")" @ref="button"
-        aria-haspopup="dialog" aria-label="조표: @Describe(Value)" @onclick="OpenAsync">
+        aria-haspopup="dialog" aria-label="@T.KeyAria(Describe(Value))" @onclick="OpenAsync">
     @if (Value.IsNone)
     {
-        <span>조표</span>
+        <span>@T.KeyLabel</span>
     }
     else
     {
         <KeySignatureMarks Key="Value" />
-        <span>@TonicName(Value)<span class="major">장조</span></span>
+        <span>@TonicName(Value)<span class="major">@T.MajorSuffix</span></span>
     }
     <svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
 </button>
@@ -19,17 +19,17 @@
 <dialog class="key-dialog" @ref="dialog" aria-labelledby="key-dialog-title">
     <div class="sheet">
         <div class="sheet-head">
-            <h2 id="key-dialog-title">조표</h2>
-            <span class="sheet-note">번호 순서대로 붙어요</span>
-            <button type="button" class="btn btn-icon close" aria-label="닫기" @onclick="CloseAsync">
+            <h2 id="key-dialog-title">@T.KeyLabel</h2>
+            <span class="sheet-note">@T.KeyOrderNote</span>
+            <button type="button" class="btn btn-icon close" aria-label="@T.Close" @onclick="CloseAsync">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" /></svg>
             </button>
         </div>
 
         <div class="keys" role="radiogroup" aria-labelledby="key-dialog-title">
             @Tile(KeySignature.None)
-            @Section(EAccidental.Sharp, "샤프", KeySignature.All.Where(k => k.Fifths > 0))
-            @Section(EAccidental.Flat, "플랫", KeySignature.All.Where(k => k.Fifths < 0).Reverse())
+            @Section(EAccidental.Sharp, KeySignature.All.Where(k => k.Fifths > 0))
+            @Section(EAccidental.Flat, KeySignature.All.Where(k => k.Fifths < 0).Reverse())
         </div>
     </div>
 </dialog>
@@ -55,12 +55,12 @@
     };
 
     /// <summary>한 종류(♯ 또는 ♭)의 구역: 기호가 붙는 순서 띠 + 그 종류의 조 7개 + 고른 조의 설명.</summary>
-    private RenderFragment Section(EAccidental kind, string kindName, IEnumerable<KeySignature> keys) => __builder =>
+    private RenderFragment Section(EAccidental kind, IEnumerable<KeySignature> keys) => __builder =>
     {
         var order = KeySignature.OrderOf(kind);
         var filled = Value.Kind == kind ? Value.Count : 0;
 
-        <h3>@kindName (<AccidentalMark Accidental="kind" />)@(kind == EAccidental.Sharp ? "가" : "이") 붙는 순서</h3>
+        <h3>@T.KeyOrderPrefix(kind) (<AccidentalMark Accidental="kind" />)@T.KeyOrderSuffix(kind)</h3>
         <p class="sr-only">@string.Join(", ", order)</p>
         <ol class="order" aria-hidden="true">
             @for (var i = 0; i < order.Count; i++)
@@ -82,7 +82,7 @@
         @if (filled > 0)
         {
             <p class="explain">
-                @TonicName(Value)장조 = 앞에서 <span class="num">@filled</span>개(<span class="num">@string.Join(", ", Value.AlteredLetters)</span>)에 @kindName
+                @TonicName(Value)@T.MajorSuffix = <span class="num">@T.KeyExplain(kind, filled, string.Join(", ", Value.AlteredLetters))</span>
             </p>
         }
     };
@@ -96,11 +96,11 @@
             <span class="tile-name">@TonicName(key)</span>
             @if (key.IsNone)
             {
-                <span class="tile-sub">조표 없음</span>
+                <span class="tile-sub">@T.NoKeySignature</span>
             }
             else
             {
-                <span class="tile-sub num" aria-hidden="true"><AccidentalMark Accidental="key.Kind" />@(key.Count)개</span>
+                <span class="tile-sub num" aria-hidden="true"><AccidentalMark Accidental="key.Kind" />@(key.Count)@T.CountSuffix</span>
             }
         </button>
     };

@@ -331,6 +331,12 @@ button {
     z-index: 1000;
 }
 
+    /* 앱이 뜨기 전의 문구는 두 언어로 적어 두고 페이지 언어에 맞는 것만 보여 준다. */
+    :root:lang(en) .only-ko,
+    :root:not(:lang(en)) .only-en {
+        display: none;
+    }
+
     #blazor-error-ui .dismiss {
         cursor: pointer;
         position: absolute;
