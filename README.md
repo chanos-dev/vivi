@@ -18,14 +18,13 @@
 
 <br>
 
-<img src="docs/screenshots/home.png" width="200" alt="홈 화면">
-<img src="docs/screenshots/fingerboard.png" width="200" alt="지판 지도">
-<img src="docs/screenshots/note-reading-quiz.png" width="200" alt="음 읽기 퀴즈">
-<img src="docs/screenshots/tuner.png" width="200" alt="튜너">
-<br>
-<img src="docs/screenshots/long-tone.png" width="200" alt="롱톤 판정">
-<img src="docs/screenshots/metronome.png" width="200" alt="메트로놈">
-<img src="docs/screenshots/ear-training.png" width="200" alt="음감 훈련">
+<img src="docs/screenshots/home.png" width="180" alt="홈 화면">
+<img src="docs/screenshots/fingerboard.png" width="180" alt="지판 지도">
+<img src="docs/screenshots/note-reading-quiz.png" width="180" alt="음 읽기 퀴즈">
+<img src="docs/screenshots/tuner.png" width="180" alt="튜너">
+<img src="docs/screenshots/long-tone.png" width="180" alt="롱톤 판정">
+<img src="docs/screenshots/metronome.png" width="180" alt="메트로놈">
+<img src="docs/screenshots/ear-training.png" width="180" alt="음감 훈련">
 
 </div>
 
